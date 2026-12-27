@@ -19,8 +19,10 @@ feed:
   audience: any-agents-projects
 
 # The service refuses a non-loopback listen address without OIDC unless it
-# runs with --insecure. Secure by default: set config.auth.oidc.issuer, or set
-# this true only for a private trial (the chart refuses it with an ingress).
+# runs with --insecure. Secure by default: set config.auth.oidc.issuer and
+# audience and config.server.public_url (with the ui role also
+# config.auth.oidc.client_id and secretEnv.uiSessionKey), or set this true only
+# for a private trial (the chart refuses it with an ingress).
 # With the bare defaults the chart renders, but the pod fails closed at runtime.
 insecure: false
 
