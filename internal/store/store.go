@@ -60,36 +60,66 @@ type Tx struct {
 
 // Open opens (creating if needed) the database and applies pending migrations.
 func Open(ctx context.Context, d config.Database) (*Store, error) {
+	s, driver, err := open(d)
+	if err != nil {
+		return nil, err
+	}
+	return migrate(ctx, s, driver)
+}
+
+// Down reverts the migrations after version without applying pending ones first
+// and returns the schema version now in effect.
+func Down(ctx context.Context, d config.Database, version int64) (int64, error) {
+	if d.Driver != string(migrations.Postgres) {
+		// open would create a missing database.
+		path, _, err := sqliteURL(d.URL)
+		if err != nil {
+			return 0, fmt.Errorf("open sqlite %q: %w", d.URL, err)
+		}
+		if _, err := os.Stat(path); err != nil {
+			return 0, fmt.Errorf("open sqlite: %w", err)
+		}
+	}
+	s, driver, err := open(d)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = s.Close() }()
+	return migrations.Down(ctx, s.rw, driver, version)
+}
+
+// open opens the pools and leaves the schema as it is.
+func open(d config.Database) (*Store, migrations.Driver, error) {
 	if d.Driver == string(migrations.Postgres) {
 		db, err := sql.Open("pgx", d.URL)
 		if err != nil {
-			return nil, fmt.Errorf("open postgres: %w", err)
+			return nil, "", fmt.Errorf("open postgres: %w", err)
 		}
-		return migrate(ctx, &Store{rw: db, ro: db, pg: true}, migrations.Postgres)
+		return &Store{rw: db, ro: db, pg: true}, migrations.Postgres, nil
 	}
 	path, params, err := sqliteURL(d.URL)
 	if err != nil {
-		return nil, fmt.Errorf("open sqlite %q: %w", d.URL, err)
+		return nil, "", fmt.Errorf("open sqlite %q: %w", d.URL, err)
 	}
 	if path == "" || strings.Contains(path, ":memory:") || params.Get("mode") == "memory" {
-		return nil, fmt.Errorf("open sqlite %q: in-memory databases are not supported (the read and write pools would differ)", d.URL)
+		return nil, "", fmt.Errorf("open sqlite %q: in-memory databases are not supported (the read and write pools would differ)", d.URL)
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return nil, fmt.Errorf("open sqlite: %w", err)
+		return nil, "", fmt.Errorf("open sqlite: %w", err)
 	}
 	pragmas := []string{"foreign_keys(1)", fmt.Sprintf("busy_timeout(%d)", busyTimeout.Milliseconds())}
 	rw, err := sql.Open("sqlite", migrations.SQLiteDSN(path,
 		withParams(params, "immediate", append(pragmas, "journal_mode(WAL)", "synchronous(NORMAL)")...)))
 	if err != nil {
-		return nil, fmt.Errorf("open sqlite %q: %w", path, err)
+		return nil, "", fmt.Errorf("open sqlite %q: %w", path, err)
 	}
 	rw.SetMaxOpenConns(1)
 	ro, err := sql.Open("sqlite", migrations.SQLiteDSN(path, withParams(params, "", append(pragmas, "query_only(1)")...)))
 	if err != nil {
 		_ = rw.Close()
-		return nil, fmt.Errorf("open sqlite %q read-only: %w", path, err)
+		return nil, "", fmt.Errorf("open sqlite %q read-only: %w", path, err)
 	}
-	return migrate(ctx, &Store{rw: rw, ro: ro}, migrations.SQLite)
+	return &Store{rw: rw, ro: ro}, migrations.SQLite, nil
 }
 
 // sqliteURL splits a SQLite database URL (file:path?params, file: optional)
