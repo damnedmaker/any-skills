@@ -56,6 +56,7 @@ Before a version is published, SKILL.md, every text file, the description and th
 
 ## Documentation
 
+- [Start here: the reading path](docs/README.md)
 - [Concepts](docs/concepts.md)
 - [Quickstarts](docs/quickstart/local-cli.md): local CLI, MCP over stdio, service and container, remote client
 - [Running it](docs/running/README.md) and the guides: [agents](docs/guides/agents.md), [import from GitHub](docs/guides/github-import.md), [publish check](docs/guides/publish-check.md), [OIDC and tenants](docs/guides/oidc-and-tenants.md), [operations](docs/guides/operations.md)
