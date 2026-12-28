@@ -35,6 +35,25 @@ func TestMigrateTwiceIsNoop(t *testing.T) {
 	}
 }
 
+func TestMigrateDown(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.db")
+	yaml := "database: {url: 'file:" + path + "'}\n"
+	_, _, err := run(t, yaml, "migrate", "down", "5")
+	if _, statErr := os.Stat(path); cli.ExitCode(err) != cli.ExitRuntime || !os.IsNotExist(statErr) {
+		t.Fatalf("missing database: err %v, stat %v", err, statErr)
+	}
+	if _, _, err := run(t, yaml, "migrate"); err != nil {
+		t.Fatal(err)
+	}
+	out, _, err := run(t, yaml, "migrate", "down", "5")
+	if err != nil || out != "sqlite is at version 5\n" {
+		t.Fatalf("out %q err %v", out, err)
+	}
+	if _, _, err := run(t, yaml, "migrate", "down", "x"); cli.ExitCode(err) != cli.ExitUsage {
+		t.Errorf("down x: err %v", err)
+	}
+}
+
 func TestMigrateRefusesRemote(t *testing.T) {
 	_, _, err := run(t, "remote: {url: 'https://skills.example'}\n", "migrate")
 	if cli.ExitCode(err) != cli.ExitConfig || !strings.Contains(err.Error(), "local database") {

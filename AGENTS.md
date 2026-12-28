@@ -41,6 +41,7 @@ Build with `CGO_ENABLED=0`. No Docker daemon is assumed locally: container-backe
 ## Conventions
 
 - TDD; test observable behaviour only, one test per behaviour, table-driven variants. No config-shape tests.
+- Every new migration, SQLite and Postgres, carries a `-- +goose Down` section that reverts it (a test fails without one). Migrations up to 5 stay as they are.
 - No coupling to any orchestrator, cluster or other any-* internals; use example.com in examples.
 - No em dashes, smart quotes, arrows or decorative Unicode. Plain hyphens and straight quotes.
 - Conventional commit titles. Update `CHANGELOG.md` under `## Unreleased` and `MEMORY.md` for non-obvious decisions.
