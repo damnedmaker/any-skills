@@ -53,7 +53,7 @@ any-skills --config shared.yaml category list | grep -q git
 
 ### Add single skills to a shared instance
 
-To keep what the shared instance already holds, copy skills one by one. This moves the published text and files, not the drafts, versions or history. With `remote.url` set in the environment after [login](../quickstart/remote-client.md):
+To keep what the shared instance already holds, copy skills one by one. This moves the published text and files, not the drafts, versions or history. The trigger line is not in the export (pass `--trigger`), and a `[[skill:name]]` mention arrives as the plain name in backticks, no longer a reference. With `remote.url` set in the environment after [login](../quickstart/remote-client.md):
 
 ```sh
 any-skills skill export commit-messages ./commit-messages     # local, without remote.url
@@ -62,4 +62,4 @@ any-skills category create git                                # once per categor
 any-skills skill put commit-messages ./commit-messages --category git
 ```
 
-A skill of the same name is refused until you pass its `--draft-rev`. Copy a skill that another one mentions with `[[skill:name]]` first.
+A skill of the same name is refused until you pass its `--draft-rev`.
