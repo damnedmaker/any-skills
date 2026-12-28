@@ -23,6 +23,8 @@ With the chart installed as on the [Kubernetes page](../running/kubernetes.md), 
 helm upgrade any-skills oci://ghcr.io/szymonrychu/charts/any-skills --version X.Y.Z --reset-then-reuse-values
 ```
 
+An `image.tag` you set earlier is kept too, and keeps the old image until you change it.
+
 With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable.
 
 To go back, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
@@ -36,14 +38,14 @@ It does not merge. Import needs an empty target, or `--replace`, which wipes eve
 Choose the tenant before you write data:
 
 - Rows keep their tenant, and no command renames one. The shared instance must serve that tenant name to your users ([OIDC and tenants](oidc-and-tenants.md)).
-- Without `--tenant` local data goes to `tenancy.default_tenant` (`default`). With SQLite, `--tenant` or `ANY_SKILLS_TENANT` uses a separate file per tenant, so export with the same flag you wrote with.
+- Without `--tenant` local data goes to `tenancy.default_tenant` (`default`). With SQLite, `--tenant` or `ANY_SKILLS_TENANT` uses a separate file per tenant, `<data_dir>/tenants/<tenant>.db`, and overrides `database.url`, so export with the same flag you wrote with.
 - With SQLite on the server side, import without `--tenant`: with it the data lands in that tenant's own file, not in the database the server reads.
 
 This writes under the tenant `team-a`, moves it to a shared database and reads it there:
 
 ```sh ci
 mkdir -p move && cd move
-printf 'database: {url: "file:./local.db"}\n' >local.yaml
+printf 'data_dir: ./data\n' >local.yaml
 printf 'database: {url: "file:./shared.db"}\ntenancy: {default_tenant: team-a}\n' >shared.yaml
 any-skills --config local.yaml --tenant team-a category create git
 any-skills --config local.yaml --tenant team-a admin export --out local.tar.gz

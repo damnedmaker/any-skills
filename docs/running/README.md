@@ -1,5 +1,7 @@
 # Running any-skills
 
+New here? Follow [the reading path](../README.md).
+
 One binary, several ways to run it. Pick a mode; each page has the commands.
 
 | Mode | Page | First walk-through |
