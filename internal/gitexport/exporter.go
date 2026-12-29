@@ -96,6 +96,9 @@ func (x *Exporter) Pass(ctx context.Context) error {
 			continue
 		}
 		doc, fp, err := x.fingerprint(ctx, r)
+		if ctx.Err() != nil {
+			break // stopping: what fails now is not the skill's fault
+		}
 		if err != nil {
 			leftOut(dir, err)
 			continue
@@ -107,10 +110,18 @@ func (x *Exporter) Pass(ctx context.Context) error {
 	}
 	x.record(seen, false)
 	if x.done == nil || !maps.Equal(seen, x.done) {
+		// before the files are read for nothing
+		if x.Remote.busy() {
+			return errTimeout
+		}
 		st := memory.NewStorage()
 		want := maps.Clone(seen)
 		for dir, p := range found {
-			if want[dir], err = x.skillTree(ctx, st, p); err != nil {
+			want[dir], err = x.skillTree(ctx, st, p)
+			if ctx.Err() != nil {
+				break
+			}
+			if err != nil {
 				leftOut(dir, err)
 				want[dir] = unreadable
 			}

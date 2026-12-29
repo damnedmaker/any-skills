@@ -83,17 +83,25 @@ type result struct {
 	err       error
 }
 
+// busy reports whether an exchange that outlived its sync still runs; there is
+// no other sync until it has ended.
+func (r *Remote) busy() bool {
+	if r.abandoned == nil {
+		return false
+	}
+	select {
+	case <-r.abandoned:
+		r.abandoned = nil
+		return false
+	default:
+		return true
+	}
+}
+
 // sync makes the branch hold the folders of want and returns what it holds
 // afterwards, and the folders it left alone because the export did not make them.
+// The caller has seen that the remote is not busy.
 func (r *Remote) sync(ctx context.Context, st *memory.Storage, want map[string]plumbing.Hash) (map[string]plumbing.Hash, []string, error) {
-	if r.abandoned != nil {
-		select {
-		case <-r.abandoned:
-			r.abandoned = nil
-		default:
-			return nil, nil, errTimeout
-		}
-	}
 	auth, err := r.auth()
 	if err != nil {
 		return nil, nil, err
@@ -105,10 +113,11 @@ func (r *Remote) sync(ctx context.Context, st *memory.Storage, want map[string]p
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	// The handshake does not watch ctx either, so a server that hangs is left
-	// behind instead of holding up the shutdown; its deadline ends it later.
+	// behind instead of holding up the shutdown; its deadline ends it later,
+	// after that of ctx, so a hanging server is reported as one.
 	ch := make(chan result, 1)
 	go func(r Remote) {
-		done, conflicts, err := r.exchange(ctx, st, auth, maps.Clone(want), transport.ProxyOptions{URL: dialScheme + "://" + timeout.String()})
+		done, conflicts, err := r.exchange(ctx, st, auth, maps.Clone(want), transport.ProxyOptions{URL: dialScheme + "://" + (timeout + time.Second).String()})
 		ch <- result{done, conflicts, err}
 	}(*r)
 	select {

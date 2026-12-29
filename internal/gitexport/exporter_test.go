@@ -6,6 +6,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/pem"
+	"errors"
 	"io"
 	"log/slog"
 	"net"
@@ -389,10 +390,16 @@ func TestPassesAtAHangingServerLeaveNothingBehind(t *testing.T) {
 	t.Cleanup(func() { _ = ln.Close() })
 	f.x.Remote.URL, f.x.Remote.Timeout = "ssh://git@"+ln.Addr().String()+"/skills.git", 200*time.Millisecond
 	before := runtime.NumGoroutine()
+	files := &counted{Engine: f.e}
+	f.x.Engine = files
 	for range 3 {
 		if err := f.x.Pass(t.Context()); err == nil || err.Error() != "the git server did not answer in time" {
 			t.Fatalf("err = %v", err)
 		}
+	}
+	// the one skill has one file, read by the first pass only
+	if files.files != 1 {
+		t.Fatalf("%d files read", files.files)
 	}
 	c := must(ln.Accept())
 	t.Cleanup(func() { _ = c.Close() })
@@ -406,6 +413,44 @@ func TestPassesAtAHangingServerLeaveNothingBehind(t *testing.T) {
 		if time.Now().After(end) {
 			t.Fatalf("goroutines: %d before, %d after", before, runtime.NumGoroutine())
 		}
+	}
+}
+
+// stopping ends the context of the pass at the first read of the given kind.
+type stopping struct {
+	*engine.Engine
+	atFile bool
+	stop   context.CancelFunc
+}
+
+func (s stopping) GetSkill(ctx context.Context, p skills.Principal, name string, version int) (skills.SkillDoc, error) {
+	if !s.atFile {
+		s.stop()
+		return skills.SkillDoc{}, context.Canceled
+	}
+	return s.Engine.GetSkill(ctx, p, name, version)
+}
+
+func (s stopping) GetFile(context.Context, skills.Principal, string, string, int) (skills.File, error) {
+	s.stop()
+	return skills.File{}, context.Canceled
+}
+
+func TestAShutdownMidPassLeavesNoSkillOut(t *testing.T) {
+	for name, atFile := range map[string]bool{"while fingerprinting": false, "while reading files": true} {
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t)
+			f.publish("a", "one")
+			f.publish("b", "bee")
+			ctx, stop := context.WithCancel(t.Context())
+			f.x.Engine = stopping{f.e, atFile, stop}
+			if err := f.x.Pass(ctx); !errors.Is(err, context.Canceled) {
+				t.Fatalf("err = %v", err)
+			}
+			if log := f.log.String(); log != "" {
+				t.Fatalf("log = %s", log)
+			}
+		})
 	}
 }
 
