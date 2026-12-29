@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `GET /api/v1/version` answers `{"version":"..."}` with the release of the running server, behind the same login as the rest of the API.
+
 ### Fixed
 
 - A remote that refuses a request sent without a token (never logged in) now answers `login required: run 'any-skills login'`, over CLI and `any-skills mcp`, not `unauthenticated`.
