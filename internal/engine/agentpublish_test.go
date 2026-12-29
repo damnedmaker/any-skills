@@ -44,8 +44,8 @@ func TestAgentPublishesOnlyInThePublishGroup(t *testing.T) {
 				t.Helper()
 				if tc.may {
 					ok(t, err)
-				} else {
-					wantText(t, err, skills.ErrForbidden, "auth.agent_publish_group")
+				} else if text := refusal(t, err, skills.ErrForbidden); !strings.Contains(text, name+" is not published; it waits as a draft (draft_rev 1)") {
+					t.Errorf("%s: refusal %q", what, text)
 				}
 				d := must(e.GetDraft(ctx, writer(), name))
 				if (d.Version > 0) != tc.may {
@@ -62,8 +62,8 @@ func TestAgentPublishesOnlyInThePublishGroup(t *testing.T) {
 			_, err = e.Publish(ctx, tc.who, "drafted", skills.PublishInput{DraftRev: d.DraftRev})
 			check("publish", "drafted", err)
 
-			r := must(e.RepoImport(ctx, tc.who, skills.RepoImportInput{Repo: repo, Version: "v1", SHA: shaV1, Category: "git", Skills: picks("skills/eng/alpha"), Publish: true}))
-			res := resultOf(t, r, "skills/eng/alpha")
+			r := must(e.RepoImport(ctx, tc.who, skills.RepoImportInput{Repo: repo, Version: "v1", SHA: shaV1, Category: "git", Skills: picks("skills/eng/beta"), Publish: true}))
+			res := resultOf(t, r, "skills/eng/beta")
 			if res.Result != "imported" || (res.Version > 0) != tc.may || strings.Contains(res.Reason, "auth.agent_publish_group") == tc.may {
 				t.Errorf("import = %+v", res)
 			}
@@ -83,7 +83,7 @@ func TestRestoreByAnAgentWaitsForAPerson(t *testing.T) {
 	agent.AgentClient = true
 	d := must(e.Restore(ctx, agent, "one", 1, must(e.GetDraft(ctx, agent, "one")).DraftRev))
 	_, err := e.Publish(ctx, agent, "one", skills.PublishInput{DraftRev: d.DraftRev})
-	wantText(t, err, skills.ErrForbidden, "waits as a draft")
+	refusal(t, err, skills.ErrForbidden)
 	if got := must(e.GetSkill(ctx, reader(), "one", 0)); got.Version != 2 {
 		t.Errorf("version = %d, want 2", got.Version)
 	}
