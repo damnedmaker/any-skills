@@ -16,6 +16,7 @@ import (
 
 	"github.com/szymonrychu/any-skills/internal/api"
 	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/szymonrychu/any-skills/internal/version"
 )
 
 // fake records its calls and returns err.
@@ -57,6 +58,13 @@ func do(t *testing.T, method, url, body string) (int, string, http.Header) {
 	defer func() { _ = resp.Body.Close() }()
 	b, _ := io.ReadAll(resp.Body)
 	return resp.StatusCode, string(b), resp.Header
+}
+
+func TestVersionReportsTheBuild(t *testing.T) {
+	code, body, _ := do(t, "GET", newServer(t, &fake{}, nil).URL+"/api/v1/version", "")
+	if want := `{"version":"` + version.Version + `"}`; code != http.StatusOK || strings.TrimSpace(body) != want {
+		t.Errorf("version = %d %s, want %s", code, body, want)
+	}
 }
 
 func TestWhoamiReturnsThePrincipalAndItsRoles(t *testing.T) {

@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/szymonrychu/any-skills/internal/version"
 	"github.com/szymonrychu/any-skills/internal/wire"
 )
 
@@ -68,6 +69,10 @@ func (s *Server) routes() {
 	get := func(pattern string, c call) { s.handle("GET "+v1+pattern, http.StatusOK, c) }
 	ok := func(method, pattern string, c call) { s.handle(method+" "+v1+pattern, http.StatusOK, c) }
 	created := func(method, pattern string, c call) { s.handle(method+" "+v1+pattern, http.StatusCreated, c) }
+
+	get("/version", func(skills.Principal, *http.Request) (any, error) {
+		return map[string]string{"version": version.Version}, nil
+	})
 
 	get("/whoami", func(p skills.Principal, r *http.Request) (any, error) {
 		roles, err := svc.Roles(r.Context(), p)
