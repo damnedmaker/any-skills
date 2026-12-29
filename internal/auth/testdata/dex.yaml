@@ -1,0 +1,17 @@
+# Dex for scripts/dex-test.sh. The mockCallback connector signs a test user in
+# without a password: never use this for anything but the test.
+issuer: http://127.0.0.1:5556/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+oauth2:
+  skipApprovalScreen: true
+connectors:
+  - type: mockCallback
+    id: mock
+    name: mock
+staticClients:
+  - id: any-skills
+    name: any-skills
+    public: true

@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -45,6 +46,7 @@ type Config struct {
 	Name        string
 	SigningAlgs []string
 	Scopes      []string // openid and profile when empty
+	ExtraScopes []string // requested on top of Scopes
 	Store       Store
 	// Map makes the app's identity from the claims of a verified ID token. An
 	// error ends the session (at a refresh) or fails the login.
@@ -113,7 +115,7 @@ func New(ctx context.Context, c Config) (*Manager, error) {
 		&oidc.Config{ClientID: c.ClientID, SupportedSigningAlgs: c.SigningAlgs, Now: c.Now})
 	ep := prov.Endpoint()
 	ep.AuthStyle = oauth2.AuthStyleInParams
-	m.oauth = &oauth2.Config{ClientID: c.ClientID, Endpoint: ep, RedirectURL: c.RedirectURL, Scopes: c.Scopes}
+	m.oauth = &oauth2.Config{ClientID: c.ClientID, Endpoint: ep, RedirectURL: c.RedirectURL, Scopes: slices.Concat(c.Scopes, c.ExtraScopes)}
 	return m, nil
 }
 

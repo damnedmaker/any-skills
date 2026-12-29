@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `auth.oidc.token_type_check`: `bearer` (default, as before) requires the claim `typ` to be `Bearer`; `none` also accepts a token without `typ`, for providers that send none, such as Dex, and still refuses every other value. With `none` an ID token without `typ` issued for the audience is accepted as an access token; issuer, audience, signature and times are still verified. `serve` warns when it is set together with `auth.agent_clients`.
+- `auth.oidc.extra_scopes`: scopes that `any-skills login` and the web UI request besides their own, such as `groups` with Dex. Empty by default.
+
 ## v0.17.0 - 2026-12-29
 
 ### Added

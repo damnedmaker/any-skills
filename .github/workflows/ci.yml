@@ -34,6 +34,9 @@ jobs:
       - name: Race detector
         if: runner.os == 'Linux'
         run: mise run test:race
+      - name: Sign-in through a real Dex
+        if: runner.os == 'Linux'
+        run: mise run test:dex
       - name: Fuzz the SKILL.md round trip
         if: runner.os == 'Linux'
         run: mise run test:fuzz

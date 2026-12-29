@@ -31,6 +31,20 @@ func TestSessionOutlivesManyAccessTokens(t *testing.T) {
 	}
 }
 
+func TestLoginAsksForExtraScopes(t *testing.T) {
+	for want, extra := range map[string][]string{"openid profile": nil, "openid profile groups": {"groups"}} {
+		r := newRig(t, func(_ *rig, c *oidcsession.Config) { c.ExtraScopes = extra })
+		resp, _ := r.do(http.MethodGet, "/login")
+		to, err := url.Parse(resp.Header.Get("Location"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := to.Query().Get("scope"); got != want {
+			t.Errorf("scope = %q, want %q", got, want)
+		}
+	}
+}
+
 func TestFreshSessionNeedsNoRefresh(t *testing.T) {
 	r := newRig(t)
 	r.login("/")

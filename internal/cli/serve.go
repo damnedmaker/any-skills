@@ -123,6 +123,7 @@ func runServe(ctx context.Context, cmd *cobra.Command, cfg *config.Config, deps 
 				Issuer: iss, ClientID: cfg.Auth.OIDC.ClientID, RedirectURL: strings.TrimRight(cfg.Server.PublicURL, "/") + "/auth/callback",
 				SessionKey: cfg.UI.SessionKey, Sessions: e.Sessions(), SigningAlgs: auth.SigningAlgs,
 				Map: v.MapClaims, Select: v.Select, Tenants: v.Tenants, Resolve: e.Resolve, Log: log,
+				ExtraScopes: cfg.Auth.OIDC.ExtraScopes,
 			})
 			if err != nil {
 				return err

@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -24,9 +25,10 @@ var ErrLoginRequired = errors.New("login required: run 'any-skills login'")
 
 // Params identify the identity provider and the public client.
 type Params struct {
-	Issuer   string
-	ClientID string
-	HTTP     *http.Client // nil: a client with a 30s timeout
+	Issuer      string
+	ClientID    string
+	ExtraScopes []string     // requested on top of Scopes
+	HTTP        *http.Client // nil: a client with a 30s timeout
 }
 
 func (p Params) client() *http.Client {
@@ -80,7 +82,7 @@ func (p Params) config(ctx context.Context, redirect string) (*oauth2.Config, er
 		ClientID:    p.ClientID,
 		Endpoint:    oauth2.Endpoint{AuthURL: d.Auth, TokenURL: d.Token, DeviceAuthURL: d.Device, AuthStyle: oauth2.AuthStyleInParams},
 		RedirectURL: redirect,
-		Scopes:      Scopes,
+		Scopes:      slices.Concat(Scopes, p.ExtraScopes),
 	}, nil
 }
 

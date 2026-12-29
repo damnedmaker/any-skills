@@ -15,6 +15,8 @@ Load order: defaults, merged YAML layers, ENV, flags. ENV names are `ANY_SKILLS_
 | `auth.oidc.issuer` | `ANY_SKILLS_AUTH__OIDC__ISSUER` | string |  | OIDC issuer URL (https, or http on a loopback host); empty disables token authentication. |
 | `auth.oidc.audience` | `ANY_SKILLS_AUTH__OIDC__AUDIENCE` | string |  | Expected token audience. |
 | `auth.oidc.client_id` | `ANY_SKILLS_AUTH__OIDC__CLIENT_ID` | string |  | Client ID used by login and the UI. |
+| `auth.oidc.token_type_check` | `ANY_SKILLS_AUTH__OIDC__TOKEN_TYPE_CHECK` | string | `bearer` | bearer requires the typ claim "Bearer" of a Keycloak access token; none also accepts a token without typ, for providers that send none (Dex), and then an ID token without typ with the audience is accepted as an access token; any other typ value stays refused. Issuer, audience, signature and times are verified either way. |
+| `auth.oidc.extra_scopes` | `ANY_SKILLS_AUTH__OIDC__EXTRA_SCOPES` | list of string |  | Scopes that login and the web UI request on top of their own (openid; the web UI also profile), for example groups with Dex. |
 | `auth.claims.groups` | `ANY_SKILLS_AUTH__CLAIMS__GROUPS` | string | `groups` | Token claim that carries the group names: a top-level claim name, else a dotted path such as realm_access.roles. |
 | `auth.claims.groups_prefix` | `ANY_SKILLS_AUTH__CLAIMS__GROUPS_PREFIX` | string |  | Prefix stripped from group names that carry it, before groups_map applies. |
 | `auth.claims.groups_map.<name>` | `ANY_SKILLS_AUTH__CLAIMS__GROUPS_MAP__<NAME>` | string |  | Renames token groups to the group names used in access blocks; a target may not be empty or "*". |

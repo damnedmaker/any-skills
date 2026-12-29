@@ -100,6 +100,7 @@ func TestRejectsExpiredWrongAudienceWrongIssuer(t *testing.T) {
 		{"alg HS256", "Bearer " + unsigned(t, "HS256", []byte("k1"), full), "unsupported algorithm"},
 		{"no sub", "Bearer " + iss.Token(t, map[string]any{"sub": nil}), "missing subject"},
 		{"ID token typ", "Bearer " + iss.Token(t, map[string]any{"typ": "ID"}), "not an access token"},
+		{"no typ", "Bearer " + iss.Token(t, map[string]any{"typ": nil}), "not an access token"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := authenticate(v, tc.header, "")
@@ -158,6 +159,37 @@ func TestTenantSelection(t *testing.T) {
 				t.Fatalf("Tenants = %v, want %v", got, tc.granted)
 			}
 		})
+	}
+}
+
+func TestTokenTypeCheckNoneStillVerifiesTheRest(t *testing.T) {
+	iss, other := authtest.New(t), authtest.New(t)
+	a := config.Auth{OIDC: config.OIDC{Issuer: iss.URL, Audience: authtest.Audience, TokenTypeCheck: config.TokenTypeNone}}
+	v, err := auth.New(context.Background(), a, config.Tenancy{DefaultTenant: "default"}, same)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, typ := range []any{nil, "Bearer"} {
+		if _, err := authenticate(v, "Bearer "+iss.Token(t, map[string]any{"typ": typ}), ""); err != nil {
+			t.Fatalf("typ %v: %v", typ, err)
+		}
+	}
+	for _, typ := range []any{"ID", "Logout", "Refresh", "", 1} {
+		var ue *skills.Unauthenticated
+		if _, err := authenticate(v, "Bearer "+iss.Token(t, map[string]any{"typ": typ}), ""); !errors.As(err, &ue) || ue.Reason != "not an access token" {
+			t.Errorf("typ %v: err = %v, want the token type refused", typ, err)
+		}
+	}
+	for reason, tok := range map[string]string{
+		"bad audience":  iss.Token(t, map[string]any{"aud": "someone-else"}),
+		"bad issuer":    iss.Token(t, map[string]any{"iss": "https://idp.example.com"}),
+		"bad signature": other.Token(t, map[string]any{"iss": iss.URL}),
+		"expired":       iss.Token(t, map[string]any{"exp": time.Now().Add(-time.Minute).Unix()}),
+	} {
+		var ue *skills.Unauthenticated
+		if _, err := authenticate(v, "Bearer "+tok, ""); !errors.As(err, &ue) || ue.Reason != reason {
+			t.Errorf("err = %v, want unauthenticated %q", err, reason)
+		}
 	}
 }
 
