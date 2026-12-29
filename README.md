@@ -4,6 +4,27 @@ Skills for AI agents, served from one Go binary: a web UI to write them, an MCP 
 
 A skill is what Claude Code and other agents know as a `SKILL.md`: a name, a description, a text of instructions, and optional supporting files such as scripts. any-skills keeps the skills of a team in one place, versions them, lets skills point at each other, and hands the published text to an agent exactly when the agent asks for it.
 
+## Why not just a git repository
+
+- **Drafts stay hidden.** Agents load a skill with `skill_get`, which gives published versions only. Writers edit a draft until they publish it. [Concepts](docs/concepts.md)
+- **Loaded when needed.** The MCP server lists skill names by category, up to a set length, and an agent fetches a text when it asks for it. No checkout to keep up to date. [Agents](docs/guides/agents.md)
+- **Roles.** Behind OIDC, groups make a caller a reader, writer or admin of a tenant. A reader gets no editing tools, and an agent listed in `auth.agent_clients` publishes only if its login is in `auth.agent_publish_group`. [OIDC and tenants](docs/guides/oidc-and-tenants.md)
+- **Secret check.** Publishing is refused when the text holds a private key, a known kind of token or another secret-looking value. An admin can override it. [Publish check](docs/guides/publish-check.md)
+
+A shared git repository is enough when one team writes the skills, everyone who can clone it may read all of them, pull request review decides what agents see, and the agents already work from a checkout. To keep a copy in git as well, see [git export](docs/guides/git-export.md).
+
+## What you need
+
+On one machine, only the binary is required: it uses SQLite and no login, and listens on loopback.
+
+For a shared server:
+
+- Required: an OIDC issuer, with `auth.oidc.audience` and `server.public_url` set. Put TLS in front. Without an issuer the server has no login and refuses a non-loopback address unless started with `--insecure`.
+- Required: a database, either a SQLite file on a disk you keep or PostgreSQL. PostgreSQL itself is optional, except for more than one replica.
+- Optional: the web UI. It also needs `auth.oidc.client_id` and a session key. The binary serves it by default (`server.roles`), the Helm chart does not.
+- Optional: Kubernetes and Helm, to use the [chart](docs/running/kubernetes.md).
+- Optional: GitHub access for [import](docs/guides/github-import.md), a git repository and SSH key for [git export](docs/guides/git-export.md), a registry for [OCI export](docs/guides/oci-export.md).
+
 ## Install
 
 `go install github.com/szymonrychu/any-skills/cmd/any-skills@latest`, a release zip, or the container image `ghcr.io/damnedmaker/any-skills`. See [install](docs/running/install.md).
@@ -23,7 +44,7 @@ An agent connects to `/mcp` (or to `any-skills mcp` over stdio). The server send
 
 The tools come in two sets. A reader sees only the **getting tools**: `category_list`, `skill_list`, `skill_search`, `skill_get`, `file_get`, `graph` and `history`. A writer also sees the **editing tools**: skills, cards, files, categories, publish and import from GitHub. An agent login that should only read skills is given the reader role and never sees the editing tools; the server refuses them as well if they are called by name. Details: [agents guide](docs/guides/agents.md).
 
-Agents never receive a draft. They get the published version, with every reference to another skill written as its current name in backticks.
+`skill_get` never gives a draft. It gives the published version, with every reference to another skill written as its current name in backticks.
 
 ## Multi-tenancy
 
