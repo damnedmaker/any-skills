@@ -258,7 +258,7 @@ func registerEdit(s *mcp.Server, t tools) {
 		func(ctx context.Context, p skills.Principal, in skillDeleteIn) (deletedOut[string], error) {
 			return deletedOut[string]{in.Name}, svc.DeleteSkill(ctx, p, in.Name, in.Rev)
 		})
-	add(s, t, rw("skill_put", "Create or replace a skill's text from markdown and publish it in one call. Files are kept. To replace an existing skill pass its draft_rev from outline_get (or the error text of a stale call)."),
+	add(s, t, rw("skill_put", "Create or replace a skill's text from markdown and publish it in one call. Files are kept. To replace an existing skill pass its draft_rev from outline_get (or the error text of a stale call). For an agent login outside the server's auth.agent_publish_group the draft is stored and publishing is refused."),
 		func(ctx context.Context, p skills.Principal, in skillPutIn) (versionOut, error) {
 			v, err := svc.PutSkill(ctx, p, skills.PutInput{
 				SkillInput: skills.SkillInput{Name: in.Name, Description: in.Description, Trigger: in.Trigger, Category: in.Category, Markdown: in.Markdown},
@@ -317,7 +317,7 @@ func registerEdit(s *mcp.Server, t tools) {
 			d, err := svc.ImportOutline(ctx, p, in.Skill, in.FileName, in.Markdown, in.DraftRev)
 			return draftCardsOut{headOf(d), cardsOf(d.Cards)}, err
 		})
-	add(s, t, rw("outline_publish", "Publish the draft as the next version; only then do agents see changes. draft_rev is from outline_get (or the error text of a stale call). An unchanged draft returns the current version."),
+	add(s, t, rw("outline_publish", "Publish the draft as the next version; only then do agents see changes. draft_rev is from outline_get (or the error text of a stale call). An unchanged draft returns the current version. An agent login outside the server's auth.agent_publish_group is refused here and in skill_put, and the draft waits for a person."),
 		func(ctx context.Context, p skills.Principal, in outlinePublishIn) (versionOut, error) {
 			v, err := svc.Publish(ctx, p, in.Skill, skills.PublishInput{DraftRev: in.DraftRev, Note: in.Note})
 			return versionOut{Name: v.Skill, Version: v.Version}, err

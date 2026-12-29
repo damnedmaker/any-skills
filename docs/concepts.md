@@ -18,7 +18,7 @@
 
 **Principal.** The caller of every operation: a subject, a name shown, a tenant, groups and an admin flag. Locally it is the local principal, which holds every role of the default tenant. Behind OIDC it is built from the token. For agents, `auth.agent_clients` and the `X-Any-Skills-Agent` header add which agent is calling, for the history only.
 
-**Roles.** `reader`, `writer` and `admin`, granted per tenant by group lists (`readers`, `writers`, `admins` in the `access` block); admins hold every role. Readers load published skills. Writers edit, publish and import. Admins can also publish over a failed check and bring deleted skills back. `any-skills whoami` and `GET /api/v1/whoami` print the principal with the roles it holds.
+**Roles.** `reader`, `writer` and `admin`, granted per tenant by group lists (`readers`, `writers`, `admins` in the `access` block); admins hold every role. Readers load published skills. Writers edit, publish and import, except that an agent (a token client in `auth.agent_clients`) publishes only when its login is also in `auth.agent_publish_group`, whatever its role. Admins can also publish over a failed check and bring deleted skills back. `any-skills whoami` and `GET /api/v1/whoami` print the principal with the roles it holds.
 
 **Tenants and access.** The tenant is the isolation boundary. Locally the tenant is `default` (`--tenant` or `ANY_SKILLS_TENANT` selects another). Behind OIDC the tenant and roles come from token groups: `tenancy.tenants[]` grants a tenant to groups and its `access` lists the groups per role. See the [configuration reference](reference/config.md).
 

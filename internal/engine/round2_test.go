@@ -255,12 +255,12 @@ func TestBlobDropWaitsForANewUser(t *testing.T) {
 
 func TestAgentAdminCannotOverrideTheCheck(t *testing.T) {
 	defer guard(t)
-	e := newEngine(t)
+	e := newEngine(t, soloAgents)
 	ctx := t.Context()
 	mk(t, e, "a", "git", "")
 	ok(t, putHidden(t, e))
 	agent := admin()
-	agent.AgentClient = true
+	agent.AgentClient, agent.Groups = true, append(agent.Groups, "solo")
 	_, err := e.Publish(ctx, agent, "a", skills.PublishInput{DraftRev: rev(t, e, "a"), Override: true})
 	wantText(t, err, skills.ErrForbidden, "publishing over the check is done by an admin in the web UI")
 	if v := must(e.Publish(ctx, admin(), "a", skills.PublishInput{DraftRev: rev(t, e, "a"), Override: true})); !v.Override {

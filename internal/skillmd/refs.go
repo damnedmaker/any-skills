@@ -121,6 +121,10 @@ func parseRefBody(n *refNode, body string) {
 
 var toolWord = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
+// ValidToolName reports whether a tool reference can name the tool s. The name
+// is written into published text as it is, so nothing else may be registered.
+func ValidToolName(s string) bool { return toolWord.MatchString(s) }
+
 // parseToolBody reads the inside of a tool reference into n.
 func parseToolBody(n *refNode, body string) {
 	if rest, ok := strings.CutPrefix(body, "@"); ok {

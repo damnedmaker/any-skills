@@ -462,7 +462,7 @@ func TestPublishOption(t *testing.T) {
 		ctx := t.Context()
 		// An agent that is also flagged admin still cannot publish over the check.
 		p := writer()
-		p.Admin, p.AgentClient, p.Agent = true, true, "implementor"
+		p.Admin, p.AgentClient, p.Agent, p.Groups = true, true, "implementor", []string{"w", "solo"}
 		e.Apply(engine.WithAgentRepos([]string{"*"}))
 		r := must(e.RepoImport(ctx, p, skills.RepoImportInput{Repo: repo, Version: "v1", SHA: shaV1, Skills: picks("s/good", "s/leaky"), Category: "c", Publish: true}))
 		if g := resultOf(t, r, "s/good"); g.Result != "imported" || g.Version != 1 || g.Reason != "" {
@@ -483,7 +483,7 @@ func TestPublishOption(t *testing.T) {
 		if g := resultOf(t, r, "s/good"); g.Result != "unchanged" || g.Version != 1 {
 			t.Errorf("again = %+v", g)
 		}
-	})
+	}, soloAgents)
 }
 
 func TestPlainMentionsStay(t *testing.T) {
@@ -538,7 +538,7 @@ func TestSourceIsShown(t *testing.T) {
 		e.Apply(engine.WithAgentRepos([]string{repo}))
 		ctx, w := t.Context(), writer()
 		ag := w
-		ag.AgentClient, ag.Agent = true, "implementor"
+		ag.AgentClient, ag.Agent, ag.Groups = true, "implementor", []string{"w", "solo"}
 		must(e.RepoImport(ctx, ag, skills.RepoImportInput{Repo: repo, Version: "v1", SHA: shaV1, Skills: picks("skills/eng/beta"), Publish: true}))
 		doc := must(e.GetSkill(ctx, reader(), "beta", 0))
 		if doc.Source == nil || doc.Source.Modified || doc.Source.URL() != "https://github.com/owner/repo/tree/"+shaV1+"/skills/eng/beta" || doc.Source.Version != "v1" {
@@ -554,7 +554,7 @@ func TestSourceIsShown(t *testing.T) {
 		if doc = must(e.GetSkill(ctx, reader(), "beta", 0)); doc.Source == nil || !doc.Source.Modified {
 			t.Errorf("source after an edit = %+v", doc.Source)
 		}
-	})
+	}, soloAgents)
 }
 
 func TestDeadline(t *testing.T) {

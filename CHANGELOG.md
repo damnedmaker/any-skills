@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Breaking:** an agent (a token client listed in `auth.agent_clients`) may no longer publish a skill, also not through `skill_put` or a GitHub import, unless `auth.agent_publish_group` (chart value `config.auth.agent_publish_group`) names a token group its login is in. Its work is stored as a draft and the answer says that a person has to publish it; the home page lists the drafts that wait.
+- **Breaking:** a tool name given to a tool sync or a tool rename may hold only letters, digits, dots, hyphens and underscores, the characters a `[[tool:server/name]]` reference takes. A sync that lists any other name is refused as a whole.
+
+### Upgrading
+
+- To let agents keep publishing, before or with the upgrade create a group at your identity provider, add the agent logins to it and set `auth.agent_publish_group` to its name as it reads after `auth.claims.groups_prefix` and `auth.claims.groups_map`. The logins still need the write role, and the admin role does not replace the group.
+- Without `auth.agent_clients` nothing changes about publishing, and setting `auth.agent_publish_group` without that list stops the server at start.
+
 ## v0.16.0 - 2026-12-29
 
 - CI: a change that adds or edits a migration is tested as an upgrade from the previous release and back (`mise run test:upgrade`).

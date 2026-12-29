@@ -130,6 +130,7 @@ type homeParts struct {
 	Found     []row
 	Groups    []group
 	Latest    []skills.SkillSummary
+	Waiting   []row // skills with a draft that is not published, for a writer
 	Deleted   int
 	searchErr error
 }
@@ -169,6 +170,9 @@ func (h *handler) homeOf(ctx context.Context, p skills.Principal, c caps, q, onl
 				published = published[:latestPublishes]
 			}
 			out.Latest = published
+			if c.Write {
+				out.Waiting = rowsOf(slices.DeleteFunc(slices.Clone(list), func(s skills.SkillSummary) bool { return s.Version > 0 && !s.Changed }), true)
+			}
 		}
 	}
 	if c.Admin {
@@ -218,7 +222,7 @@ func (h *handler) home(w http.ResponseWriter, r *http.Request, p skills.Principa
 	} else {
 		data["Groups"] = parts.Groups
 		if only == "" {
-			data["Latest"] = parts.Latest
+			data["Latest"], data["Waiting"] = parts.Latest, parts.Waiting
 		}
 	}
 	if c.Admin {

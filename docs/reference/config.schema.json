@@ -54,6 +54,10 @@
           },
           "type": "object",
           "description": "Token clients (the azp claim) that run agents, as client id to the name shown, for example agent-proxy: agents. Only for these, a valid X-Any-Skills-Agent header names the agent; it never changes tenant, groups or role. Neither key nor value may be empty, and the name must match ^[\\p{L}\\p{N}._@+-]{1,64}$ (no spaces or brackets); no person can then use it as a name."
+        },
+        "agent_publish_group": {
+          "type": "string",
+          "description": "Token group (after auth.claims mapping) whose agents may publish a skill, on top of the write role; empty means no agent may, and its skills wait as drafts for a person. Requires auth.agent_clients."
         }
       },
       "additionalProperties": false,
