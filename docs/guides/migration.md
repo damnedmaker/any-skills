@@ -6,14 +6,14 @@ Two moves: a newer version of any-skills, and a local database going to a shared
 
 What the code does:
 
-- The database migrations are embedded in the binary and forward-only: there is no downgrade.
+- The database migrations are embedded in the binary. Those up to schema 5 are forward-only; later ones can be reverted with `migrate down` ([operations](operations.md#migrations)).
 - Every command that opens the local database applies the pending ones, `serve` and `admin export` included. `any-skills migrate` applies them and exits ([operations](operations.md#migrations)).
-- A binary [refuses a database that a newer one has migrated](operations.md#migrations), so a rollback fails at start until the backup is restored. Releases up to 0.15 have no such check and start on it.
+- A binary [refuses a database that a newer one has migrated](operations.md#migrations), so a rollback fails at start until the schema is taken down or the backup is restored. Releases up to 0.15 have no such check and start on it.
 
 So:
 
 1. Read the [changelog](../../CHANGELOG.md) from your version to the new one.
-2. Stop the writers and back up with the version you run now ([backups](operations.md#backups)). A new binary migrates the database before it exports, and an [admin backup](admin-backup.md) restores only into a binary of the same schema version.
+2. Stop the writers, back up with the version you run now ([backups](operations.md#backups)) and record its schema version (`any-skills migrate` of that version prints it). A new binary migrates the database before it exports, and an [admin backup](admin-backup.md) restores only into a binary of the same schema version.
 3. Install the new [release](../running/install.md) or image tag (image, chart and binary share the release number).
 4. Start it and check `GET /readyz`. Keep `ui.session_key` unchanged so browser sessions survive.
 
@@ -27,7 +27,7 @@ An `image.tag` you set earlier is kept too, and keeps the old image until you ch
 
 With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable. A pod of the older release that restarts after the new one has migrated a Postgres database is refused until the rollout finishes.
 
-To go back, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
+To go back past schema 5, or to keep the data as it was, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
 
 ## Move from a local database to a shared one
 

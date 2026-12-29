@@ -1,8 +1,10 @@
-// Package migrations applies the embedded goose migrations at startup.
+// Package migrations applies the embedded goose migrations at startup and takes
+// a database down again on request.
 //
-// Migrations are forward-only: files carry no Down section. Postgres runs under
-// a session advisory lock so concurrent replicas migrate one at a time; SQLite
-// migrates under BEGIN IMMEDIATE on a sidecar lock database (see lockSQLite).
+// Every migration after floor carries a Down section; the ones up to it are
+// forward-only. Postgres runs under a session advisory lock so concurrent
+// replicas migrate one at a time; SQLite migrates under BEGIN IMMEDIATE on a
+// sidecar lock database (see lockSQLite).
 package migrations
 
 import (
@@ -34,6 +36,10 @@ const (
 	backoffStart = time.Millisecond
 	backoffMax   = 100 * time.Millisecond
 )
+
+// floor is the last forward-only migration: Down never goes below it, since
+// goose would record a file without a Down section as reverted and do nothing.
+const floor = 5
 
 // driveVolumeLen is the length of a Windows drive volume name such as "C:".
 const driveVolumeLen = 2
@@ -205,10 +211,10 @@ func Run(ctx context.Context, db *sql.DB, driver Driver, allowNewer bool) (int64
 	if err != nil {
 		return 0, fmt.Errorf("migrations: %w", err)
 	}
-	v, err := run(ctx, db, driver)
+	v, err := onEmbedded(driver, func(fsys fs.FS) (int64, error) { return up(ctx, db, driver, fsys) })
 	switch {
 	case err != nil:
-		return 0, fmt.Errorf("migrations: %w", err)
+		return 0, err
 	case v <= latest:
 	case allowNewer:
 		slog.WarnContext(ctx, "database schema is newer than this binary knows", "database_version", v, "known_version", latest)
@@ -219,7 +225,55 @@ func Run(ctx context.Context, db *sql.DB, driver Driver, allowNewer bool) (int64
 	return v, nil
 }
 
-func run(ctx context.Context, db *sql.DB, driver Driver) (int64, error) {
+// Down reverts the migrations after target, newest first, and returns target. It
+// fails when target is below floor or above the newest migration of this binary,
+// when a migration to revert is unknown to this binary, and when the database
+// does not end at target.
+func Down(ctx context.Context, db *sql.DB, driver Driver, target int64) (int64, error) {
+	return onEmbedded(driver, func(fsys fs.FS) (int64, error) { return down(ctx, db, driver, fsys, target) })
+}
+
+// onEmbedded runs move on the embedded migrations of driver.
+func onEmbedded(driver Driver, move func(fs.FS) (int64, error)) (int64, error) {
+	fsys, err := fs.Sub(files, string(driver))
+	if err != nil {
+		return 0, fmt.Errorf("migrations: embedded %s: %w", driver, err)
+	}
+	v, err := move(fsys)
+	if err != nil {
+		return 0, fmt.Errorf("migrations: %w", err)
+	}
+	return v, nil
+}
+
+func up(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS) (int64, error) {
+	return apply(ctx, db, driver, fsys, func(p *goose.Provider) error {
+		_, err := p.Up(ctx)
+		return err
+	})
+}
+
+func down(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS, target int64) (int64, error) {
+	if target < floor {
+		return 0, fmt.Errorf("cannot go down to version %d: migrations up to %d are forward-only, restore a backup instead", target, floor)
+	}
+	v, err := apply(ctx, db, driver, fsys, func(p *goose.Provider) error {
+		sources := p.ListSources()
+		if latest := sources[len(sources)-1].Version; target > latest {
+			return fmt.Errorf("version %d is above the newest migration %d of this binary", target, latest)
+		}
+		_, err := p.DownTo(ctx, target)
+		return err
+	})
+	if err == nil && v != target {
+		err = fmt.Errorf("cannot go down to version %d: the database is at version %d", target, v)
+	}
+	return v, err
+}
+
+// apply runs move on goose over fsys, locked against other migrators, and
+// returns the version afterwards.
+func apply(ctx context.Context, db *sql.DB, driver Driver, fsys fs.FS, move func(*goose.Provider) error) (int64, error) {
 	migrator := db
 	var (
 		dialect goose.Dialect
@@ -237,10 +291,6 @@ func run(ctx context.Context, db *sql.DB, driver Driver) (int64, error) {
 		opts = append(opts, goose.WithSessionLocker(locker))
 	default:
 		return 0, fmt.Errorf("unknown driver %q", driver)
-	}
-	sub, err := fs.Sub(files, string(driver))
-	if err != nil {
-		return 0, fmt.Errorf("embedded %s migrations: %w", driver, err)
 	}
 	if driver == SQLite {
 		// In-memory databases have no file, are private to one handle, and
@@ -264,12 +314,12 @@ func run(ctx context.Context, db *sql.DB, driver Driver) (int64, error) {
 			defer release()
 		}
 	}
-	p, err := goose.NewProvider(dialect, migrator, sub, opts...)
+	p, err := goose.NewProvider(dialect, migrator, fsys, opts...)
 	if err != nil {
 		return 0, fmt.Errorf("goose provider: %w", err)
 	}
-	if _, err := p.Up(ctx); err != nil {
-		return 0, fmt.Errorf("up: %w", err)
+	if err := move(p); err != nil {
+		return 0, fmt.Errorf("migrate: %w", err)
 	}
 	v, err := p.GetDBVersion(ctx)
 	if err != nil {
@@ -286,12 +336,21 @@ func Latest(driver Driver) (int64, error) {
 	}
 	var latest int64
 	for _, e := range entries {
-		v, _, _ := strings.Cut(e.Name(), "_")
-		n, err := strconv.ParseInt(v, 10, 64)
+		n, err := version(e.Name())
 		if err != nil {
-			return 0, fmt.Errorf("migration %s: %w", e.Name(), err)
+			return 0, err
 		}
 		latest = max(latest, n)
 	}
 	return latest, nil
+}
+
+// version is the number a migration file name starts with.
+func version(name string) (int64, error) {
+	v, _, _ := strings.Cut(name, "_")
+	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("migration %s: %w", name, err)
+	}
+	return n, nil
 }

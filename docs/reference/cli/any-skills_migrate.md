@@ -26,4 +26,5 @@ any-skills migrate [flags]
 ### SEE ALSO
 
 * [any-skills](any-skills.md)	 - Skills for AI agents: service, CLI and MCP server in a single binary
+* [any-skills migrate down](any-skills_migrate_down.md)	 - Take the local database down to a schema version and exit
 
