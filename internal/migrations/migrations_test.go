@@ -86,7 +86,7 @@ func userTables(t *testing.T, db *sql.DB, driver migrations.Driver) []string {
 
 func TestRunCreatesTheSchema(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		got, err := migrations.Run(context.Background(), db, driver)
+		got, err := migrations.Run(context.Background(), db, driver, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -106,11 +106,11 @@ func TestRunCreatesTheSchema(t *testing.T) {
 
 func TestRunIsIdempotent(t *testing.T) {
 	eachDriver(t, func(t *testing.T, db *sql.DB, driver migrations.Driver) {
-		first, err := migrations.Run(context.Background(), db, driver)
+		first, err := migrations.Run(context.Background(), db, driver, false)
 		if err != nil {
 			t.Fatal(err)
 		}
-		again, err := migrations.Run(context.Background(), db, driver)
+		again, err := migrations.Run(context.Background(), db, driver, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -147,7 +147,7 @@ func TestConcurrentSQLiteStartsMigrateOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			v, err := migrations.Run(context.Background(), db, migrations.SQLite)
+			v, err := migrations.Run(context.Background(), db, migrations.SQLite, false)
 			if err != nil || v != want {
 				t.Errorf("Run = %d, %v; want %d", v, err, want)
 			}
@@ -164,7 +164,7 @@ func TestConcurrentSQLiteStartsMigrateOnce(t *testing.T) {
 }
 
 func TestRunRejectsUnknownDriver(t *testing.T) {
-	if _, err := migrations.Run(context.Background(), openSQLite(t), migrations.Driver("mysql")); err == nil {
+	if _, err := migrations.Run(context.Background(), openSQLite(t), migrations.Driver("mysql"), false); err == nil {
 		t.Fatal("want error")
 	}
 }

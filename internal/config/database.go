@@ -13,5 +13,7 @@ func (c Config) DatabaseFor(tenant string) Database {
 	if tenant == "" || c.Database.Driver != "sqlite" {
 		return c.Database
 	}
-	return Database{Driver: "sqlite", URL: migrations.FileURI(filepath.Join(c.DataDir, "tenants", tenant+".db"))}
+	d := c.Database
+	d.URL = migrations.FileURI(filepath.Join(c.DataDir, "tenants", tenant+".db"))
+	return d
 }

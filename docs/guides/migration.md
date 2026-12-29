@@ -8,7 +8,7 @@ What the code does:
 
 - The database migrations are embedded in the binary. Those up to schema 5 are forward-only; later ones can be reverted with `migrate down` ([operations](operations.md#migrations)).
 - Every command that opens the local database applies the pending ones, `serve` and `admin export` included. `any-skills migrate` applies them and exits ([operations](operations.md#migrations)).
-- An older binary does not refuse a database that a newer one has migrated, so do not count on an error to stop a rollback.
+- A binary [refuses a database that a newer one has migrated](operations.md#migrations), so a rollback fails at start until the schema is taken down or the backup is restored. Releases up to 0.15 have no such check and start on it.
 
 So:
 
@@ -25,7 +25,7 @@ helm upgrade any-skills oci://ghcr.io/szymonrychu/charts/any-skills --version X.
 
 An `image.tag` you set earlier is kept too, and keeps the old image until you change it.
 
-With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable.
+With SQLite the chart stops the old pod before it starts the new one. With Postgres it rolls: the new pod's `migrate` initContainer changes the schema while the old pod still serves, so scale the Deployment to 0 first if that is not acceptable. A pod of the older release that restarts after the new one has migrated a Postgres database is refused until the rollout finishes.
 
 To go back past schema 5, or to keep the data as it was, install the old version and restore the backup taken with it: a `pg_dump` or a SQLite file copy in place of the migrated database (remove leftover `-wal` and `-shm` files), or an admin archive imported into a new, empty database.
 

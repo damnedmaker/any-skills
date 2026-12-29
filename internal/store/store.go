@@ -59,12 +59,13 @@ type Tx struct {
 }
 
 // Open opens (creating if needed) the database and applies pending migrations.
+// A database newer than this binary is refused unless d allows it.
 func Open(ctx context.Context, d config.Database) (*Store, error) {
 	s, driver, err := open(d)
 	if err != nil {
 		return nil, err
 	}
-	return migrate(ctx, s, driver)
+	return migrate(ctx, s, driver, d.UnsafeAllowNewerSchema)
 }
 
 // Down reverts the migrations after version without applying pending ones first
@@ -150,8 +151,8 @@ func withParams(user url.Values, txlock string, pragmas ...string) string {
 	return q.Encode()
 }
 
-func migrate(ctx context.Context, s *Store, driver migrations.Driver) (*Store, error) {
-	v, err := migrations.Run(ctx, s.rw, driver)
+func migrate(ctx context.Context, s *Store, driver migrations.Driver, allowNewer bool) (*Store, error) {
+	v, err := migrations.Run(ctx, s.rw, driver, allowNewer)
 	if err != nil {
 		_ = s.Close()
 		return nil, err

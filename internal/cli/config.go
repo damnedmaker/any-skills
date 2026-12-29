@@ -64,6 +64,7 @@ func loadConfigFiles(cmd *cobra.Command) (*config.Config, []string, error) {
 		return nil, nil, &ConfigError{Err: err}
 	}
 	logger := NewLogger(cmd.ErrOrStderr(), cfg.Log.Level, cfg.Log.Format)
+	setDefaultLogger(logger)
 	for _, name := range ignored {
 		logger.Warn("ignoring ENV variable: config keys need a __ nesting separator, e.g. ANY_SKILLS_LOG__LEVEL", "name", name)
 	}

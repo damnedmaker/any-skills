@@ -33,7 +33,7 @@ func (e *Engine) AdminTenantPurge(ctx context.Context, p skills.Principal, tenan
 	if err != nil {
 		return BackupReport{}, err
 	}
-	slog.Info("tenant_purged", "tenant", tenant, "rows", counts, "by", p.Subject)
+	slog.Warn("tenant_purged", "tenant", tenant, "rows", counts, "by", p.Subject)
 	return BackupReport{Dialect: e.st.Dialect(), SchemaVersion: e.st.Version(), Rows: counts}, nil
 }
 

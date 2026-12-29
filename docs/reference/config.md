@@ -9,6 +9,7 @@ Load order: defaults, merged YAML layers, ENV, flags. ENV names are `ANY_SKILLS_
 | `data_dir` | `ANY_SKILLS_DATA_DIR` | string | `$HOME/.local/share/any-skills` | Directory for the default sqlite database and per-tenant database files. |
 | `database.driver` | `ANY_SKILLS_DATABASE__DRIVER` | string | `sqlite` | Store backend: sqlite or postgres. |
 | `database.url` | `ANY_SKILLS_DATABASE__URL` | string |  | Database URL; a sqlite file: URL or a postgres:// URL. |
+| `database.unsafe_allow_newer_schema` | `ANY_SKILLS_DATABASE__UNSAFE_ALLOW_NEWER_SCHEMA` | bool |  | Unsafe: start on a database that a newer release has migrated, which may damage data. Off, such a start fails. |
 | `log.level` | `ANY_SKILLS_LOG__LEVEL` | string | `info` | Log level: debug, info, warn or error. |
 | `log.format` | `ANY_SKILLS_LOG__FORMAT` | string | `text` | Log format: text or json. |
 | `auth.oidc.issuer` | `ANY_SKILLS_AUTH__OIDC__ISSUER` | string |  | OIDC issuer URL (https, or http on a loopback host); empty disables token authentication. |

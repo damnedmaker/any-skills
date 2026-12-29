@@ -24,11 +24,15 @@ func TestEnvOverridesFileAndFlagsOverrideEnv(t *testing.T) {
 	path := writeYAML(t, "log:\n  level: warn\n  format: json\ntenancy:\n  default_tenant: team\n")
 	t.Setenv("ANY_SKILLS_LOG__LEVEL", "error")
 	t.Setenv("ANY_SKILLS_LOG__FORMAT", "text")
+	t.Setenv("ANY_SKILLS_DATABASE__UNSAFE_ALLOW_NEWER_SCHEMA", "true")
 	flags := map[string]string{"log-format": "json"}
 
 	cfg, _, err := config.Load(config.Options{Path: path, Flags: flags})
 	if err != nil {
 		t.Fatalf("load: %v", err)
+	}
+	if !cfg.Database.UnsafeAllowNewerSchema {
+		t.Error("env bool: unsafe_allow_newer_schema not set")
 	}
 	if cfg.Log.Level != "error" {
 		t.Errorf("env should beat file: level = %q", cfg.Log.Level)

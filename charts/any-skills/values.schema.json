@@ -53,7 +53,8 @@
       "additionalProperties": false,
       "properties": {
         "driver": {"enum": ["sqlite", "postgres"]},
-        "sqliteUrl": {"type": "string"}
+        "sqliteUrl": {"type": "string"},
+        "unsafeAllowNewerSchema": {"type": "boolean"}
       }
     },
     "secretEnv": {

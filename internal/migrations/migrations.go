@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"net/url"
 	"path/filepath"
 	"runtime"
@@ -203,9 +204,25 @@ const (
 var files embed.FS
 
 // Run applies pending migrations for driver (SQLite or Postgres) and returns
-// the schema version now in effect.
-func Run(ctx context.Context, db *sql.DB, driver Driver) (int64, error) {
-	return onEmbedded(driver, func(fsys fs.FS) (int64, error) { return up(ctx, db, driver, fsys) })
+// the schema version now in effect. It fails when the database is newer than the
+// newest migration of this binary, unless allowNewer is set.
+func Run(ctx context.Context, db *sql.DB, driver Driver, allowNewer bool) (int64, error) {
+	latest, err := Latest(driver)
+	if err != nil {
+		return 0, fmt.Errorf("migrations: %w", err)
+	}
+	v, err := onEmbedded(driver, func(fsys fs.FS) (int64, error) { return up(ctx, db, driver, fsys) })
+	switch {
+	case err != nil:
+		return 0, err
+	case v <= latest:
+	case allowNewer:
+		slog.WarnContext(ctx, "database schema is newer than this binary knows", "database_version", v, "known_version", latest)
+	default:
+		return 0, fmt.Errorf("migrations: the database is at schema version %d, newer than version %d, the newest this binary knows: "+
+			"run the release that migrated it, take the schema down with that release's migrate down, restore a backup, or set database.unsafe_allow_newer_schema to start anyway", v, latest)
+	}
+	return v, nil
 }
 
 // Down reverts the migrations after target, newest first, and returns target. It

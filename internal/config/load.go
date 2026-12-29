@@ -102,7 +102,7 @@ func Load(opts Options) (*Config, []string, error) {
 			Result:     &cfg,
 			TagName:    "koanf",
 			Metadata:   &md,
-			DecodeHook: mapstructure.ComposeDecodeHookFunc(mapstructure.StringToSliceHookFunc(","), mapstructure.StringToTimeDurationHookFunc()),
+			DecodeHook: mapstructure.ComposeDecodeHookFunc(mapstructure.StringToSliceHookFunc(","), mapstructure.StringToTimeDurationHookFunc(), mapstructure.StringToBoolHookFunc()),
 		},
 	})
 	if err != nil {
