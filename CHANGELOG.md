@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: a change that adds or edits a migration is tested as an upgrade from the previous release and back (`mise run test:upgrade`).
 - `any-skills migrate down <version>` takes the local database down to a schema version. Every migration after 5 carries a Down section; earlier ones are forward-only.
 - docs: a migration guide for upgrades and for moving a local database to a shared instance, and one docs index with a reading path.
 - docs: the Helm install command now sets the OIDC audience and the public URL the server requires, and shows how to turn on the web UI.
