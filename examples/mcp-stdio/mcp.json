@@ -1,1 +1,2 @@
-{"mcpServers": {"any-skills": {"command": "any-skills", "args": ["mcp", "--config", "/absolute/path/to/.any-skills/config.yaml"]}}}
+{"mcpServers": {"any-skills": {"command": "any-skills", "args": ["mcp", "--config", "/absolute/path/to/examples/mcp-stdio/.any-skills/config.yaml"],
+  "env": {"ANY_SKILLS_DATABASE__URL": "file:/absolute/path/to/examples/mcp-stdio/mcp.db"}}}}
