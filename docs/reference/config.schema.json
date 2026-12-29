@@ -286,6 +286,17 @@
         "client_id": {
           "type": "string",
           "description": "Client ID used by login and the UI."
+        },
+        "token_type_check": {
+          "type": "string",
+          "description": "bearer requires the typ claim \"Bearer\" of a Keycloak access token; none also accepts a token without typ, for providers that send none (Dex), and then an ID token without typ with the audience is accepted as an access token; any other typ value stays refused. Issuer, audience, signature and times are verified either way."
+        },
+        "extra_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Scopes that login and the web UI request on top of their own (openid; the web UI also profile), for example groups with Dex."
         }
       },
       "additionalProperties": false,

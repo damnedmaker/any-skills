@@ -53,7 +53,7 @@ func loginTarget(cmd *cobra.Command) (*config.Config, *login.Cache, login.Params
 	if err != nil {
 		return nil, nil, login.Params{}, err
 	}
-	return cfg, c, login.Params{Issuer: cfg.Auth.OIDC.Issuer, ClientID: cfg.Auth.OIDC.ClientID}, nil
+	return cfg, c, login.Params{Issuer: cfg.Auth.OIDC.Issuer, ClientID: cfg.Auth.OIDC.ClientID, ExtraScopes: cfg.Auth.OIDC.ExtraScopes}, nil
 }
 
 func newLoginCmd(deps *rootDeps) *cobra.Command {

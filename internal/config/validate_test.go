@@ -1,6 +1,8 @@
 package config_test
 
 import (
+	"bytes"
+	"log/slog"
 	"strings"
 	"testing"
 
@@ -14,6 +16,7 @@ func TestValidateRejects(t *testing.T) {
 		yaml string
 		want string
 	}{
+		{"unknown token type check", "auth: {oidc: {token_type_check: off}}", "auth.oidc.token_type_check"},
 		{"unknown driver", "database: {driver: mysql}", "database.driver"},
 		{"postgres without url", "database: {driver: postgres, url: ''}", "database.url"},
 		{"bad tenant name", "tenancy: {tenants: [{name: Acme, groups: [g]}]}", "tenancy.tenants[0].name"},
@@ -188,5 +191,24 @@ func TestToolSyncClientsConfig(t *testing.T) {
 	}
 	if err := load("auth: {tool_sync_clients: ['']}\n"); err == nil || !strings.Contains(err.Error(), "auth.tool_sync_clients") {
 		t.Errorf("empty id: got %v", err)
+	}
+}
+
+func TestServeWarnsAboutAgentsWithoutTokenTypeCheck(t *testing.T) {
+	var logs bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(old) })
+	c := config.Default()
+	c.Auth.AgentClients = map[string]string{"bot": "Bot"}
+	for check, warns := range map[string]bool{config.TokenTypeBearer: false, config.TokenTypeNone: true} {
+		logs.Reset()
+		c.Auth.OIDC.TokenTypeCheck = check
+		if err := c.ValidateServe(); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(logs.String(), "counts as a person"); got != warns {
+			t.Errorf("%s: logged %q", check, logs.String())
+		}
 	}
 }

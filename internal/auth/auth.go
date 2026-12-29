@@ -57,15 +57,16 @@ var joseAlgs = func() []jose.SignatureAlgorithm {
 
 // Verifier authenticates requests by their bearer token.
 type Verifier struct {
-	v        *oidc.IDTokenVerifier
-	issuer   string
-	audience string
-	claims   config.Claims
-	agents   map[string]string
-	toolSync []string
-	tenancy  atomic.Pointer[config.Tenancy]
-	resolve  func(skills.Principal) skills.Principal
-	now      func() time.Time
+	v         *oidc.IDTokenVerifier
+	issuer    string
+	audience  string
+	typeCheck string
+	claims    config.Claims
+	agents    map[string]string
+	toolSync  []string
+	tenancy   atomic.Pointer[config.Tenancy]
+	resolve   func(skills.Principal) skills.Principal
+	now       func() time.Time
 }
 
 type options struct {
@@ -110,7 +111,7 @@ func New(ctx context.Context, a config.Auth, t config.Tenancy, resolve func(skil
 		SupportedSigningAlgs: SigningAlgs,
 		SkipExpiryCheck:      true, // exp and nbf are checked with a symmetric ClockSkew
 	})
-	ver := &Verifier{v: v, issuer: a.OIDC.Issuer, audience: a.OIDC.Audience, claims: a.Claims, agents: maps.Clone(a.AgentClients), toolSync: slices.Clone(a.ToolSyncClients), resolve: resolve, now: o.now}
+	ver := &Verifier{v: v, issuer: a.OIDC.Issuer, audience: a.OIDC.Audience, typeCheck: a.OIDC.TokenTypeCheck, claims: a.Claims, agents: maps.Clone(a.AgentClients), toolSync: slices.Clone(a.ToolSyncClients), resolve: resolve, now: o.now}
 	ver.tenancy.Store(&t)
 	return ver, nil
 }
@@ -172,7 +173,8 @@ func (v *Verifier) Identify(r *http.Request) (skills.Principal, error) {
 		return skills.Principal{}, unauthenticated("missing subject")
 	}
 	// Keycloak types an access token "Bearer"; ID, Refresh, Logout and Offline tokens are other things.
-	if claims["typ"] != "Bearer" {
+	// Only the explicit opt-out lets a token without typ through, so an unset value keeps the check.
+	if typ, has := claims["typ"]; typ != "Bearer" && (has || v.typeCheck != config.TokenTypeNone) {
 		return skills.Principal{}, unauthenticated("not an access token")
 	}
 	p := v.MapClaims(claims, tok.Subject)

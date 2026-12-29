@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -35,6 +36,30 @@ func follow(url string) error {
 		return err
 	}
 	return resp.Body.Close()
+}
+
+func TestLoginAsksForExtraScopes(t *testing.T) {
+	iss := authtest.New(t)
+	for want, extra := range map[string][]string{"openid": nil, "openid groups": {"groups"}} {
+		p := params(iss)
+		p.ExtraScopes = extra
+		var got string
+		_, err := login.Browser(context.Background(), p, &bytes.Buffer{}, func(u string) error {
+			parsed, err := url.Parse(u)
+			if err != nil {
+				return err
+			}
+			got = parsed.Query().Get("scope")
+			go func() { _ = follow(u) }()
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("scope = %q, want %q", got, want)
+		}
+	}
 }
 
 func TestBrowserLoginCachesToken(t *testing.T) {
