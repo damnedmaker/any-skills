@@ -67,7 +67,12 @@ jobs:
       ANY_SKILLS_TEST_POSTGRES_URL: postgres://postgres@localhost:5432/anyskills?sslmode=disable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      # First, while the database is empty; the tests below reset it.
+      - name: Upgrade from the previous release, on SQLite and Postgres
+        run: mise run test:upgrade
       - name: Migrations and store on Postgres
         run: mise run test:postgres
 
