@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Upgrade test (mise run test:upgrade), for changes that add or change a migration
-# since the newest released tag HEAD contains: that release writes data, this
-# tree reads it, then the release starts on the migrated database again, as a
-# rollback after a failed upgrade would, and keeps serving reads and writes.
-# A release that refuses newer data, on a database this tree moved to a newer
-# migration version, is first checked to refuse, then started with
-# database.unsafe_allow_newer_schema; else it starts without it.
-# SQLite always runs; PostgreSQL too when ANY_SKILLS_TEST_POSTGRES_URL names an
-# empty database. Needs git with the release tags, go, curl and jq.
+# Upgrade test (mise run test:upgrade), when a migration was added or changed since
+# the previous release: it writes, this tree reads, it starts again as a rollback.
+# SQLite, and PostgreSQL with ANY_SKILLS_TEST_POSTGRES_URL (an empty database).
+# Needs git with the release tags, go, curl and jq.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 repo=$PWD
@@ -63,10 +58,12 @@ send() { # send <method> <path> <json>
   curl -fsS -o /dev/null -X "$1" "$api/$2" -H 'Content-Type: application/json' -d "$3" || die "$1 $2 failed"
 }
 read_all() { # read_all <file>: everything written, one JSON object
-  local q
-  for q in categories skills skills/release 'skills/release?version=1' skills/release/versions skills/plain tools; do
+  local q file
+  file=$(curl -fsS "$api/skills/release/files/notes.txt")
+  for q in categories skills skills/release 'skills/release?version=1' skills/release/versions skills/plain tools \
+    'closure?skill=release'; do
     curl -fsS "$api/$q" | jq --arg q "$q" '{($q): .}'
-  done | jq -s --arg file "$(curl -fsS "$api/skills/release/files/notes.txt")" 'add + {file: $file}' >"$1"
+  done | jq -s --arg file "$file" 'add + {file: $file}' >"$1"
 }
 # Every field the writer answered is still there with its value; a newer reader
 # may add fields, an array may not gain or lose entries.
@@ -93,16 +90,19 @@ upgrade() { # upgrade <driver> <url>
   start "$tmp/old"
   curl -fsS "$api/categories" | jq -e '. == []' >/dev/null || die "the $1 database is not empty"
   send POST categories '{"name":"upgrade"}'
-  send PUT skills/release '{"description":"Release it","trigger":"on release","category":"upgrade","markdown":"# Release\n\nWritten before the upgrade.\n"}'
+  # What release refers to comes first.
+  send PUT tools/github '{"tools":[{"name":"list_tags","description":"List the tags"}]}'
   send PUT skills/plain '{"description":"Plain","category":"upgrade","markdown":"# Plain\n\nText.\n"}'
+  send PUT skills/release '{"description":"Release it","trigger":"on release","category":"upgrade","markdown":"# Release\n\nWritten before the upgrade. [[tool:github/list_tags]] [[skill:plain]]\n"}'
   local rev
   rev=$(curl -fsS "$api/skills/release/draft" | jq -er .draft_rev)
   curl -fsS -o /dev/null -X PUT --data-binary 'A file of the skill.' \
     "$api/skills/release/draft/files/notes.txt?draft_rev=$rev" || die "the file upload failed"
   rev=$(curl -fsS "$api/skills/release/draft" | jq -er .draft_rev)
   send POST skills/release/publish "{\"note\":\"with a file\",\"draft_rev\":$rev}"
-  send PUT tools/github '{"tools":[{"name":"list_tags","description":"List the tags"}]}'
   read_all "$tmp/written.json"
+  jq -e '[."closure?skill=release".skills[].tools[]?] == ["github/list_tags"]' "$tmp/written.json" >/dev/null ||
+    die "the tool reference was not written"
   stop
 
   echo "== $1: this tree reads"
@@ -112,7 +112,10 @@ upgrade() { # upgrade <driver> <url>
   stop
 
   echo "== $1: $tag starts on the migrated database"
-  if [ -n "$refuses" ] && [ "$(version "$repo" "$1")" -gt "$(version "$tmp/src" "$1")" ]; then
+  local newest released
+  newest=$(version "$repo" "$1")
+  released=$(version "$tmp/src" "$1")
+  if [ -n "$refuses" ] && [ "$newest" -gt "$released" ]; then
     # serve, not a data command: those report the refusal as an internal error.
     local code=0
     timeout 60 "$tmp/old" serve --listen "127.0.0.1:$port" >"$tmp/serve.log" 2>&1 || code=$?
