@@ -40,6 +40,8 @@ var ErrInvalid = errors.New("invalid config")
 type Database struct {
 	Driver string `koanf:"driver" yaml:"driver"` // Store backend: sqlite or postgres.
 	URL    string `koanf:"url" yaml:"url"`       // Database URL; a sqlite file: URL or a postgres:// URL.
+
+	UnsafeAllowNewerSchema bool `koanf:"unsafe_allow_newer_schema" yaml:"unsafe_allow_newer_schema"` // Unsafe: start on a database that a newer release has migrated, which may damage data. Off, such a start fails.
 }
 
 // Log configures the stderr logger.

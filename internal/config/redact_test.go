@@ -15,12 +15,13 @@ func TestDatabaseForLocalTenantUsesTenantFile(t *testing.T) {
 	c := config.Default()
 	c.DataDir = dir
 	c.Database.URL = "file:" + filepath.Join(dir, "any-skills.db")
+	c.Database.UnsafeAllowNewerSchema = true
 
 	if got := c.DatabaseFor(""); got != c.Database {
 		t.Errorf("no tenant keeps the configured database: %+v", got)
 	}
 	got := c.DatabaseFor("acme")
-	if want := migrations.FileURI(filepath.Join(dir, "tenants", "acme.db")); got.Driver != "sqlite" || got.URL != want {
+	if want := migrations.FileURI(filepath.Join(dir, "tenants", "acme.db")); got.Driver != "sqlite" || got.URL != want || !got.UnsafeAllowNewerSchema {
 		t.Errorf("database = %+v, want sqlite %s", got, want)
 	}
 

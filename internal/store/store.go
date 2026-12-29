@@ -59,13 +59,14 @@ type Tx struct {
 }
 
 // Open opens (creating if needed) the database and applies pending migrations.
+// A database newer than this binary is refused unless d allows it.
 func Open(ctx context.Context, d config.Database) (*Store, error) {
 	if d.Driver == string(migrations.Postgres) {
 		db, err := sql.Open("pgx", d.URL)
 		if err != nil {
 			return nil, fmt.Errorf("open postgres: %w", err)
 		}
-		return migrate(ctx, &Store{rw: db, ro: db, pg: true}, migrations.Postgres)
+		return migrate(ctx, &Store{rw: db, ro: db, pg: true}, migrations.Postgres, d.UnsafeAllowNewerSchema)
 	}
 	path, params, err := sqliteURL(d.URL)
 	if err != nil {
@@ -89,7 +90,7 @@ func Open(ctx context.Context, d config.Database) (*Store, error) {
 		_ = rw.Close()
 		return nil, fmt.Errorf("open sqlite %q read-only: %w", path, err)
 	}
-	return migrate(ctx, &Store{rw: rw, ro: ro}, migrations.SQLite)
+	return migrate(ctx, &Store{rw: rw, ro: ro}, migrations.SQLite, d.UnsafeAllowNewerSchema)
 }
 
 // sqliteURL splits a SQLite database URL (file:path?params, file: optional)
@@ -120,8 +121,8 @@ func withParams(user url.Values, txlock string, pragmas ...string) string {
 	return q.Encode()
 }
 
-func migrate(ctx context.Context, s *Store, driver migrations.Driver) (*Store, error) {
-	v, err := migrations.Run(ctx, s.rw, driver)
+func migrate(ctx context.Context, s *Store, driver migrations.Driver, allowNewer bool) (*Store, error) {
+	v, err := migrations.Run(ctx, s.rw, driver, allowNewer)
 	if err != nil {
 		_ = s.Close()
 		return nil, err

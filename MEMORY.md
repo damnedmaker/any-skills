@@ -79,3 +79,4 @@ Non-obvious decisions, newest last. Each entry: date, decision, why.
 - 2026-12-25: T-996 (S-126) `/t/<tenant>/mcp` rewrites the path tenant into `X-Any-Skills-Tenant` before Auth, so grant check and 403s stay in one place; claude.ai connectors cannot send headers. Not tried against a live connector.
 - 2026-12-25: macOS tests are on demand (`test-macos`, as in any-sdd S-88): queued macOS runners cancelled ci, and tag.yml needs a successful ci.
 - 2026-12-26: the two-week release floor (waived only for mermaid 13.0.0) holds back @codemirror/view 6.44.5 and the google-sans fontsource packages 6.0.0.
+- 2026-12-29: the newer-schema refusal (S-797) checks the version goose reports after `up` (which applies nothing to a newer database) in `migrations.Run`, so it covers every open.

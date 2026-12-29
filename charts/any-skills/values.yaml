@@ -54,6 +54,9 @@ database:
   driver: sqlite
   # Used for sqlite only (a URL without credentials).
   sqliteUrl: file:/data/any-skills.db
+  # Unsafe: start also on a database that a newer release has migrated, which may
+  # damage data. Off, an older image fails to start after a newer one has run.
+  unsafeAllowNewerSchema: false
 
 # Environment variables read from existing Secrets, by name and key. The chart
 # never holds the values.

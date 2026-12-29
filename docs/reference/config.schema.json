@@ -150,6 +150,10 @@
         "url": {
           "type": "string",
           "description": "Database URL; a sqlite file: URL or a postgres:// URL."
+        },
+        "unsafe_allow_newer_schema": {
+          "type": "boolean",
+          "description": "Unsafe: start on a database that a newer release has migrated, which may damage data. Off, such a start fails."
         }
       },
       "additionalProperties": false,
