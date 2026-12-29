@@ -12,6 +12,7 @@ curl -fsSLO "$base/any-skills_${version}_${platform}.zip"
 curl -fsSLO "$base/checksums.txt"
 sha256sum --check --ignore-missing checksums.txt   # shasum -a 256 --check --ignore-missing on macOS
 unzip "any-skills_${version}_${platform}.zip" -d any-skills-$version
+mkdir -p ~/.local/bin
 install -m 0755 any-skills-$version/any-skills ~/.local/bin/any-skills
 any-skills version
 ```

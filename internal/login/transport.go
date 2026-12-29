@@ -12,7 +12,8 @@ import (
 // Transport sends the bearer token of Source with every request. On a 401 to
 // a request that carried one it asks the Source for a newer token and sends
 // the request once more, when its body can be replayed. It never repeats
-// twice and never changes the caller's request.
+// twice and never changes the caller's request. A 401 to a request sent
+// without a token returns ErrLoginRequired.
 type Transport struct {
 	Source *Source
 	Base   http.RoundTripper // nil: http.DefaultTransport
@@ -35,7 +36,12 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return fail(err)
 	}
 	if tok == "" {
-		return base.RoundTrip(req)
+		resp, err := base.RoundTrip(req)
+		if err != nil || resp.StatusCode != http.StatusUnauthorized {
+			return resp, err
+		}
+		_ = resp.Body.Close()
+		return nil, ErrLoginRequired // the remote wants a token and there is none
 	}
 	if req.URL.Scheme == "http" && !config.Loopback(req.URL.Hostname()) {
 		return fail(fmt.Errorf("refusing to send a token over cleartext http to %s, use https: %w", req.URL.Hostname(), config.ErrInvalid))

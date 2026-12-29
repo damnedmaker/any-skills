@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A remote that refuses a request sent without a token (never logged in) now answers `login required: run 'any-skills login'`, over CLI and `any-skills mcp`, not `unauthenticated`.
+- Docs: the zip install makes `~/.local/bin` first.
+
 ## v0.17.0 - 2026-12-29
 
 ### Added
