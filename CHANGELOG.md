@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the README says why to use any-skills rather than a git repository, when git is enough, and what an install needs.
+
 ## v0.18.1 - 2026-12-29
 
 - Images and chart are published to `ghcr.io/damnedmaker/any-skills` and `ghcr.io/damnedmaker/charts/any-skills`.
