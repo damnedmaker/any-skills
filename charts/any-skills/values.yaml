@@ -39,6 +39,8 @@ config:
   #   # these, a valid X-Any-Skills-Agent header names the agent.
   #   agent_clients:
   #     agent-login-client: agents
+  #   # Token group whose agents may publish; without it their skills wait as drafts.
+  #   agent_publish_group: autonomous-agents
   tenancy:
     feed:
       # Projects feed of any-agents, for example http://feed.example.com:8088/projects.

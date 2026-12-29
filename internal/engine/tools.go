@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/szymonrychu/any-skills/internal/skillmd"
 	"github.com/szymonrychu/any-skills/internal/skills"
 	"github.com/szymonrychu/any-skills/internal/store"
 )
@@ -26,6 +27,9 @@ func (e *Engine) ToolSync(ctx context.Context, p skills.Principal, server string
 		for _, in := range tools {
 			if in.Name == "" {
 				return invalidf("tool name is required")
+			}
+			if err := checkToolName(in.Name); err != nil {
+				return err
 			}
 			if seen[in.Name] {
 				return invalidf("tool %s is listed twice", in.Name)
@@ -96,11 +100,22 @@ func (e *Engine) ToolSync(ctx context.Context, p skills.Principal, server string
 	})
 }
 
+// checkToolName refuses a name outside the characters of a tool reference.
+func checkToolName(name string) error {
+	if !skillmd.ValidToolName(name) {
+		return invalidf("tool name %q: use only letters, digits, dots, hyphens and underscores", name)
+	}
+	return nil
+}
+
 // ToolRename implements skills.Service.
 func (e *Engine) ToolRename(ctx context.Context, p skills.Principal, server, from, to string) error {
 	return e.write(ctx, p, skills.RoleAdmin, func(tx *store.Tx) error {
 		if to == "" {
 			return invalidf("the new tool name is required")
+		}
+		if err := checkToolName(to); err != nil {
+			return err
 		}
 		list, err := tx.ListTools(ctx, p.TenantID, server)
 		if err != nil {

@@ -168,6 +168,14 @@ func TestAgentClientsConfig(t *testing.T) {
 			t.Errorf("%s: got %v", bad, err)
 		}
 	}
+	if err := load("auth: {agent_clients: {bot: agents}, agent_publish_group: solo}\n"); err != nil {
+		t.Errorf("valid publish group refused: %v", err)
+	}
+	for _, bad := range []string{"{agent_publish_group: solo}", "{agent_clients: {bot: agents}, agent_publish_group: '*'}"} {
+		if err := load("auth: " + bad + "\n"); err == nil || !strings.Contains(err.Error(), "auth.agent_publish_group") {
+			t.Errorf("%s: got %v", bad, err)
+		}
+	}
 }
 
 func TestToolSyncClientsConfig(t *testing.T) {

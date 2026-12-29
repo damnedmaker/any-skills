@@ -91,6 +91,12 @@ func (c Config) Validate() error {
 			p.add("auth.agent_clients: client %q needs a name matching %s", id, PersonNameRe)
 		}
 	}
+	if c.Auth.AgentPublishGroup == wildcardGroup {
+		p.add("auth.agent_publish_group: group %q is reserved for local.principal.groups", wildcardGroup)
+	}
+	if c.Auth.AgentPublishGroup != "" && len(c.Auth.AgentClients) == 0 {
+		p.add("auth.agent_publish_group: requires auth.agent_clients, without it every agent counts as a person")
+	}
 	for i, id := range c.Auth.ToolSyncClients {
 		if id == "" {
 			p.add("auth.tool_sync_clients[%d]: a client id may not be empty", i)

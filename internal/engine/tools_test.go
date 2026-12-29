@@ -75,6 +75,19 @@ func TestToolRenameKeepsTheID(t *testing.T) {
 	})
 }
 
+// A tool name is written into published text as it is, so it holds only what a
+// reference can name.
+func TestToolNamesHoldNoOtherCharacters(t *testing.T) {
+	e := newEngine(t)
+	ctx := t.Context()
+	ok(t, e.ToolSync(ctx, syncer(), "s", []skills.ToolIn{{Name: "mcp__server__tool"}}))
+	for _, bad := range []string{"do this", "a\nb", "a`b", "a/b", "a]]b", "<b>"} {
+		wantErr(t, e.ToolSync(ctx, syncer(), "s", []skills.ToolIn{{Name: bad}}), skills.ErrInvalid)
+		wantErr(t, e.ToolRename(ctx, admin(), "s", "mcp__server__tool", bad), skills.ErrInvalid)
+	}
+	toolNamed(t, e, "s", "mcp__server__tool")
+}
+
 func TestToolWritesNeedAdminOrASyncClient(t *testing.T) {
 	defer guard(t)
 	onBoth(t, func(t *testing.T, e *engine.Engine) {

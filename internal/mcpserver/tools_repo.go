@@ -106,7 +106,7 @@ func registerRepo(s *mcp.Server, t tools) {
 			r, err := svc.RepoScan(ctx, p, skills.RepoScanInput{Repo: in.Repo, Version: in.Version, Folder: in.Folder})
 			return scanOf(r), err
 		})
-	add(s, t, &mcp.Tool{Name: "repo_import", Description: "Import the picked skills of a GitHub repository at the commit sha that repo_scan returned, as drafts with their files; with publish they are published after the publish check. Each skill is imported or refused on its own and the result says why. Importing again replaces the text and files of the skills with the upstream ones." + agentsNote},
+	add(s, t, &mcp.Tool{Name: "repo_import", Description: "Import the picked skills of a GitHub repository at the commit sha that repo_scan returned, as drafts with their files; with publish they are published after the publish check. Each skill is imported or refused on its own and the result says why. Importing again replaces the text and files of the skills with the upstream ones. For an agent login outside the server's auth.agent_publish_group the drafts are stored and publishing is refused." + agentsNote},
 		func(ctx context.Context, p skills.Principal, in repoImportIn) (repoImportOut, error) {
 			picks := make([]skills.RepoPick, len(in.Skills))
 			for i, k := range in.Skills {
