@@ -21,6 +21,7 @@ All packages are under `internal/` except `cmd/` and `tools/`.
 - `internal/login`: CLI login (browser PKCE, device grant) and the token cache
 - `internal/mcpserver`: MCP server over skills.Service
 - `internal/web`: web UI (login, tenant switch, layout, home)
+- `internal/gitexport`: one-way copy of the published skills to a git branch over SSH
 - `internal/version`: build info injected via ldflags
 - `tools/gendocs`: generates `docs/reference`
 

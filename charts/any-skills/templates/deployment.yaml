@@ -97,6 +97,11 @@ spec:
               mountPath: /var/run/secrets/any-agents-projects
               readOnly: true
             {{- end }}
+            {{- if .Values.gitExport.secretName }}
+            - name: git-key
+              mountPath: /var/run/secrets/any-skills-git
+              readOnly: true
+            {{- end }}
             {{- if include "any-skills.usesSqlite" . }}
             - name: data
               mountPath: /data
@@ -115,6 +120,17 @@ spec:
                   audience: {{ .Values.feed.audience | quote }}
                   expirationSeconds: 3600
                   path: token
+        {{- end }}
+        {{- with .Values.gitExport }}
+        {{- if .secretName }}
+        - name: git-key
+          secret:
+            secretName: {{ .secretName }}
+            defaultMode: 0440
+            items:
+              - key: {{ .key }}
+                path: key
+        {{- end }}
         {{- end }}
         {{- if include "any-skills.usesSqlite" . }}
         - name: data

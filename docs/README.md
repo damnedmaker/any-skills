@@ -14,7 +14,7 @@ Read in this order. Get the binary first: [install](running/install.md).
 ## Further
 
 - [Concepts](concepts.md)
-- Guides: [agents](guides/agents.md), [import from GitHub](guides/github-import.md), [OCI export](guides/oci-export.md), [publish check](guides/publish-check.md)
+- Guides: [agents](guides/agents.md), [import from GitHub](guides/github-import.md), [OCI export](guides/oci-export.md), [git export](guides/git-export.md), [publish check](guides/publish-check.md)
 - Running it: [every mode on one page each](running/README.md), with the [web UI](running/web-ui.md)
 - Keeping it: [operations](guides/operations.md), [admin backup](guides/admin-backup.md), [migration: upgrades, and local to shared](guides/migration.md)
 - Reference: [CLI](reference/cli/any-skills.md), [configuration](reference/config.md), [HTTP API](reference/api.md)

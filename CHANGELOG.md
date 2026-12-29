@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Git export: a server with the API role copies the current published skills to a branch of a git repository over SSH, one folder per tenant and skill, after each publish, change and delete (`export.git`, chart value `gitExport` for the key). A failed push is tried again and never holds up publishing. See `docs/guides/git-export.md`.
+- With the git export on, the views listener serves `GET /metrics` without a token: when a pass last succeeded, and how many skills are not in git yet.
+
 ### Changed
 
 - **Breaking:** an agent (a token client listed in `auth.agent_clients`) may no longer publish a skill, also not through `skill_put` or a GitHub import, unless `auth.agent_publish_group` (chart value `config.auth.agent_publish_group`) names a token group its login is in. Its work is stored as a draft and the answer says that a person has to publish it; the home page lists the drafts that wait.

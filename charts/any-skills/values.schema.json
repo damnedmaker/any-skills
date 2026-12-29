@@ -58,6 +58,9 @@
         "unsafeAllowNewerSchema": {"type": "boolean"}
       }
     },
+    "gitExport": {
+      "$ref": "#/definitions/secretRef"
+    },
     "secretEnv": {
       "type": "object",
       "additionalProperties": false,

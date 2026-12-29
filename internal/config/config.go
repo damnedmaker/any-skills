@@ -141,6 +141,7 @@ type Views struct {
 // Export configures where published versions are exported to.
 type Export struct {
 	OCI ExportOCI `koanf:"oci" yaml:"oci"` // Export as OCI images in a registry.
+	Git ExportGit `koanf:"git" yaml:"git"` // Export as folders in a git repository.
 }
 
 // ExportOCI configures the export of every published version as a one-layer OCI image.
@@ -150,6 +151,15 @@ type ExportOCI struct {
 	UsernameEnv string        `koanf:"username_env" yaml:"username_env"` // Name of the environment variable that holds the registry user name; empty with password_env empty means anonymous.
 	PasswordEnv string        `koanf:"password_env" yaml:"password_env"` // Name of the environment variable that holds the registry password.
 	Interval    time.Duration `koanf:"interval" yaml:"interval"`         // How often versions without an image are exported, at least 1s.
+}
+
+// ExportGit configures the one-way copy of the current published skills to a git branch over SSH.
+type ExportGit struct {
+	URL      string        `koanf:"url" yaml:"url"`           // Repository address over SSH, ssh://user@host[:port]/path or user@host:path, without a password; empty turns the export off.
+	Branch   string        `koanf:"branch" yaml:"branch"`     // Branch the export commits to; made when the repository has none of that name.
+	KeyFile  string        `koanf:"key_file" yaml:"key_file"` // File holding the private SSH key, without a passphrase, that may write to the repository; required with url and read at each push.
+	HostKey  string        `koanf:"host_key" yaml:"host_key"` // Public host key of the git server, for example ssh-ed25519 AAAA...; required with url, a server with another key is refused.
+	Interval time.Duration `koanf:"interval" yaml:"interval"` // How often the published skills are compared with what was pushed last, at least 1s.
 }
 
 // Import configures the import of skills from GitHub.
@@ -176,7 +186,7 @@ func Default() Config {
 		Local:    Local{Principal: Principal{Subject: "local", Groups: []string{"*"}}},
 		Server:   Server{Listen: "127.0.0.1:8080", Roles: []string{string(RoleAPI), string(RoleMCP), string(RoleUI)}, InstructionsLimit: DefaultInstructionsLimit},
 		Views:    Views{Listen: "127.0.0.1:8081"},
-		Export:   Export{OCI: ExportOCI{Interval: 30 * time.Second}},
+		Export:   Export{OCI: ExportOCI{Interval: 30 * time.Second}, Git: ExportGit{Branch: "main", Interval: 30 * time.Second}},
 		UI:       UI{SessionKey: varOpen + envSessionKey + "}"},
 	}
 }

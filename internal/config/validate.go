@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"golang.org/x/crypto/ssh"
 )
 
 // roles are the valid server roles.
@@ -116,6 +118,7 @@ func (c Config) Validate() error {
 			p.add("export.oci.interval: %s is below the least, 1s", o.Interval)
 		}
 	}
+	c.Export.Git.validate(&p)
 	if !tenantRe.MatchString(c.Tenancy.DefaultTenant) {
 		p.add("tenancy.default_tenant: %q must match %s", c.Tenancy.DefaultTenant, tenantRe)
 	}
@@ -143,6 +146,33 @@ func (c Config) Validate() error {
 		p.add("remote.url: must be an http or https URL")
 	}
 	return p.err()
+}
+
+var (
+	gitURLRe    = regexp.MustCompile(`^(ssh://[\w.-]+@[\w.-]+(:\d+)?/[^\s?#]+|[\w.-]+@[\w.-]+:[^\s?#]+)$`)
+	gitBranchRe = regexp.MustCompile(`^\w[\w-]*([./]\w[\w-]*)*$`)
+)
+
+// validate names no value: the address could hold a password by mistake.
+func (g ExportGit) validate(p *problems) {
+	if g.URL == "" {
+		return
+	}
+	if !gitURLRe.MatchString(g.URL) {
+		p.add("export.git.url: must be ssh://user@host/path or user@host:path, without a password")
+	}
+	if !gitBranchRe.MatchString(g.Branch) || strings.HasSuffix(g.Branch, ".lock") {
+		p.add("export.git.branch: not a branch name the export takes")
+	}
+	if g.KeyFile == "" {
+		p.add("export.git.key_file: required when export.git.url is set")
+	}
+	if _, _, _, _, err := ssh.ParseAuthorizedKey([]byte(g.HostKey)); err != nil {
+		p.add("export.git.host_key: must be the public host key of the git server, such as ssh-ed25519 AAAA...")
+	}
+	if g.Interval < time.Second {
+		p.add("export.git.interval: %s is below the least, 1s", g.Interval)
+	}
 }
 
 func (a Access) validate(p *problems, path string) {
