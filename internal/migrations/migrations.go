@@ -220,7 +220,7 @@ func Run(ctx context.Context, db *sql.DB, driver Driver, allowNewer bool) (int64
 		slog.WarnContext(ctx, "database schema is newer than this binary knows", "database_version", v, "known_version", latest)
 	default:
 		return 0, fmt.Errorf("migrations: the database is at schema version %d, newer than version %d, the newest this binary knows: "+
-			"run the release that migrated it, restore a backup, or set database.unsafe_allow_newer_schema to start anyway", v, latest)
+			"run the release that migrated it, take the schema down with that release's migrate down, restore a backup, or set database.unsafe_allow_newer_schema to start anyway", v, latest)
 	}
 	return v, nil
 }
