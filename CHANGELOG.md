@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `GET /api/v1/version` answers `{"version":"..."}` with the release of the running server, behind the same login as the rest of the API.
+
 ## v0.17.0 - 2026-12-29
 
 ### Added
