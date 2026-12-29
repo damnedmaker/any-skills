@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ci: checkouts that push nothing no longer keep the repository token on disk.
 - Docs: the README says why to use any-skills rather than a git repository, when git is enough, and what an install needs.
 
 ## v0.18.1 - 2026-12-29
