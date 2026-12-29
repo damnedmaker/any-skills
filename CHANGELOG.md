@@ -8,6 +8,11 @@
 - `auth.oidc.extra_scopes`: scopes that `any-skills login` and the web UI request besides their own, such as `groups` with Dex. Empty by default.
 - `GET /api/v1/version` answers `{"version":"..."}` with the release of the running server, behind the same login as the rest of the API.
 
+### Fixed
+
+- A remote that refuses a request sent without a token (never logged in) now answers `login required: run 'any-skills login'`, over CLI and `any-skills mcp`, not `unauthenticated`.
+- Docs: the MCP stdio client entry sets an absolute database path, and the zip install makes `~/.local/bin` first.
+
 ## v0.17.0 - 2026-12-29
 
 ### Added

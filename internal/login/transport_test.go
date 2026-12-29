@@ -135,10 +135,11 @@ func TestTransportDoesNotRepeatABodyItCannotReplay(t *testing.T) {
 	}
 }
 
-func TestTransportSendsNoHeaderWithoutALoginAndDoesNotRepeat(t *testing.T) {
+func TestTransportAsksForALoginWhenARefusedRequestHadNone(t *testing.T) {
 	s := serve(t, newEnv(t), false)
-	if resp := s.post(t, "x"); resp.StatusCode != 401 || len(s.seen) != 1 || strings.HasPrefix(s.seen[0], "Bearer") {
-		t.Fatalf("status %d requests %q", resp.StatusCode, s.seen)
+	_, err := s.cl.Get(s.url)
+	if !errors.Is(err, login.ErrLoginRequired) || len(s.seen) != 1 || strings.HasPrefix(s.seen[0], "Bearer") {
+		t.Fatalf("got %v, requests %q", err, s.seen)
 	}
 }
 

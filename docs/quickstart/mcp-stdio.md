@@ -24,4 +24,6 @@ Register it in an MCP client as a command with the database URL in its environme
   "env": {"ANY_SKILLS_DATABASE__URL": "file:/home/me/skills.db"}}}}
 ```
 
+[`examples/mcp-stdio`](../../examples/mcp-stdio) holds a config file and a client entry that passes it with `--config`; set both absolute paths. The config's `file:./mcp.db` is relative to the folder the client starts the server in, so without the entry's `ANY_SKILLS_DATABASE__URL` another folder gets a new, empty database.
+
 With `remote.url` set the same command proxies every tool call to the remote, see [remote client](remote-client.md).
