@@ -76,3 +76,16 @@ An agent that starts subagents without tools should add: `Pass the parts of a lo
 ## Who is calling
 
 Put a proxy that logs agents in between, and give it a client of its own in the identity provider. In `auth.agent_clients` map that client id to the name shown, for example `agent-proxy: agents`. For tokens of that client, a header `X-Any-Skills-Agent: implementor` (letters, digits and hyphens) is recorded with every change, so the history reads `agents (implementor)`. The header is ignored for any other client, for web sessions and for local commands, and it never changes tenant, groups or role. Agents are also the callers that `import.agent_repos` limits.
+
+## Which agents may publish
+
+People with the write role publish. By default no agent may: what it writes, also with `skill_put` or a GitHub import, is stored as a draft, the answer says so, and the home page lists it under "Drafts waiting to be published" for a person. To let some agents publish on their own, put their logins in a group at your identity provider and name it, as it reads after `groups_prefix` and `groups_map` ([groups](oidc-and-tenants.md)):
+
+```yaml
+auth:
+  agent_clients:
+    agent-login: agents
+  agent_publish_group: autonomous-agents
+```
+
+The login still needs the write role; no role, admin included, stands in for the group. The group belongs to the login, so agents that share one login share the right, whatever the agent header says. An agent whose token client is not in `auth.agent_clients` counts as a person and is not stopped: list every client agents use. The setting without that list is refused at start.

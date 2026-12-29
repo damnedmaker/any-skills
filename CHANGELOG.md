@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Breaking:** an agent (a token client listed in `auth.agent_clients`) may no longer publish a skill, also not through `skill_put` or a GitHub import, unless `auth.agent_publish_group` (chart value `config.auth.agent_publish_group`) names a token group its login is in. Its work is stored as a draft and the answer says that a person has to publish it; the home page lists the drafts that wait.
+
 ## v0.16.0 - 2026-12-29
 
 - CI: a change that adds or edits a migration is tested as an upgrade from the previous release and back (`mise run test:upgrade`).

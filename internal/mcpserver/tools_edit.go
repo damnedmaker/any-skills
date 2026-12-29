@@ -317,7 +317,7 @@ func registerEdit(s *mcp.Server, t tools) {
 			d, err := svc.ImportOutline(ctx, p, in.Skill, in.FileName, in.Markdown, in.DraftRev)
 			return draftCardsOut{headOf(d), cardsOf(d.Cards)}, err
 		})
-	add(s, t, rw("outline_publish", "Publish the draft as the next version; only then do agents see changes. draft_rev is from outline_get (or the error text of a stale call). An unchanged draft returns the current version."),
+	add(s, t, rw("outline_publish", "Publish the draft as the next version; only then do agents see changes. draft_rev is from outline_get (or the error text of a stale call). An unchanged draft returns the current version. An agent login outside the server's auth.agent_publish_group is refused here and in skill_put, and the draft waits for a person."),
 		func(ctx context.Context, p skills.Principal, in outlinePublishIn) (versionOut, error) {
 			v, err := svc.Publish(ctx, p, in.Skill, skills.PublishInput{DraftRev: in.DraftRev, Note: in.Note})
 			return versionOut{Name: v.Skill, Version: v.Version}, err

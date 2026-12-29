@@ -50,6 +50,19 @@ func sameAsVersion(s store.Skill, body string, files []store.FileRef, v store.Ve
 	return h.WithName(s.Name) == s.Header && v.Body == body && v.Trigger == s.Trigger && v.Description == s.Description && sameFiles(files, vfiles)
 }
 
+// agentMayPublish reports whether p is a person or an agent client whose login
+// is in auth.agent_publish_group; no role, admin included, stands in for the
+// group.
+func (e *Engine) agentMayPublish(p skills.Principal) bool {
+	group := e.cfg.Auth.AgentPublishGroup
+	return !p.AgentClient || group != "" && slices.Contains(p.Groups, group)
+}
+
+// agentPublish is the refusal of an agent that may not publish.
+func agentPublish(name string, draftRev int) error {
+	return skills.Refused(skills.ErrForbidden, fmt.Sprintf("%s is not published; it waits as a draft (draft_rev %d) for a person to publish it in the web UI: an agent publishes only when its login is in the group named by auth.agent_publish_group", name, draftRev))
+}
+
 // publishTx publishes the draft of the locked skill s as its next version, in the
 // transaction of the caller, and updates s. The published text is exactly the
 // compiled draft. A draft that equals the published version gives that version
@@ -57,6 +70,9 @@ func sameAsVersion(s store.Skill, body string, files []store.FileRef, v store.Ve
 // admin says whether the caller holds the admin role of the tenant; Override
 // without it is refused here, so no caller can skip the gate.
 func (e *Engine) publishTx(ctx context.Context, tx *store.Tx, p skills.Principal, s *store.Skill, in skills.PublishInput, admin bool) (skills.Version, error) {
+	if !e.agentMayPublish(p) {
+		return skills.Version{}, agentPublish(s.Name, s.DraftRev)
+	}
 	if in.Override && p.AgentClient {
 		return skills.Version{}, skills.Refused(skills.ErrForbidden, "publishing over the check is done by an admin in the web UI")
 	}
@@ -192,8 +208,10 @@ func (e *Engine) Publish(ctx context.Context, p skills.Principal, name string, i
 }
 
 // PutSkill implements skills.Service: creates the skill or replaces the text of
-// its draft, keeps its files, and publishes.
+// its draft, keeps its files, and publishes. For an agent that may not publish
+// the draft is stored and the refusal returned.
 func (e *Engine) PutSkill(ctx context.Context, p skills.Principal, in skills.PutInput) (out skills.Version, err error) {
+	var waits error
 	err = e.write(ctx, p, skills.RoleWrite, func(tx *store.Tx) error {
 		if err := in.Validate(); err != nil {
 			return err
@@ -211,9 +229,16 @@ func (e *Engine) PutSkill(ctx context.Context, p skills.Principal, in skills.Put
 		if err != nil {
 			return err
 		}
+		if !e.agentMayPublish(p) {
+			waits = agentPublish(s.Name, s.DraftRev)
+			return nil
+		}
 		out, err = e.publishTx(ctx, tx, p, &s, skills.PublishInput{DraftRev: s.DraftRev, Note: in.Note}, false)
 		return err
 	})
+	if err == nil {
+		err = waits
+	}
 	return out, err
 }
 

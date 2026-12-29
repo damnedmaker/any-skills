@@ -31,7 +31,8 @@
         "auth": {
           "type": "object",
           "properties": {
-            "agent_clients": {"type": "object", "propertyNames": {"minLength": 1}, "additionalProperties": {"type": "string", "pattern": "^[\\p{L}\\p{N}._@+-]{1,64}$"}}
+            "agent_clients": {"type": "object", "propertyNames": {"minLength": 1}, "additionalProperties": {"type": "string", "pattern": "^[\\p{L}\\p{N}._@+-]{1,64}$"}},
+            "agent_publish_group": {"type": "string"}
           }
         },
         "server": {

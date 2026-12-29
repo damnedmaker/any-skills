@@ -18,6 +18,10 @@
 <a class="btn primary" href="/skills/new">New skill</a>
 </form>{{end}}
 {{if .Only}}<p class="muted">Category <b>{{.Only}}</b>. <a href="/">All categories</a></p>{{end}}
+{{with .Waiting}}<section class="panel waiting">
+<h2>Drafts waiting to be published <span class="muted">{{len .}}</span></h2>
+<ul class="skills">{{range .}}<li><a href="/skills/{{.Name}}">{{.Name}}</a> {{template "marks" .}} <a href="/skills/{{.Name}}/changes">Review changes</a></li>{{end}}</ul>
+</section>{{end}}
 {{range .Groups}}
 <section class="panel cat" id="cat-{{.Category.Name}}">
 <h2><a href="/?category={{.Category.Name}}">{{.Category.Name}}</a> <span class="muted">{{len .Skills}}</span></h2>
