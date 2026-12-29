@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.18.1 - 2026-12-29
+
+- Images and chart are published to `ghcr.io/damnedmaker/any-skills` and `ghcr.io/damnedmaker/charts/any-skills`.
+
 ## v0.18.0 - 2026-12-29
 
 ### Added

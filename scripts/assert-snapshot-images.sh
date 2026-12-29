@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Usage: docker image ls --format '{{.Repository}}:{{.Tag}}' | scripts/assert-snapshot-images.sh VERSION
 # Asserts the snapshot built without a Docker Hub namespace or floating tags (all platforms)
-# produced ghcr.io/szymonrychu/any-skills:VERSION-<arch> for every dockers_v2 platform and no other any-skills image.
+# produced ghcr.io/damnedmaker/any-skills:VERSION-<arch> for every dockers_v2 platform and no other any-skills image.
 set -euo pipefail
 version=${1:?usage: assert-snapshot-images.sh VERSION}
-want=ghcr.io/szymonrychu/any-skills
+want=ghcr.io/damnedmaker/any-skills
 fail=0
 refs=$(cat)
 

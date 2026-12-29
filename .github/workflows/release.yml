@@ -81,4 +81,4 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           helm package charts/any-skills --version "$version" --app-version "$version" --destination "$RUNNER_TEMP"
           echo "$GITHUB_TOKEN" | helm registry login ghcr.io --username "$ACTOR" --password-stdin
-          helm push "$RUNNER_TEMP/any-skills-$version.tgz" oci://ghcr.io/szymonrychu/charts
+          helm push "$RUNNER_TEMP/any-skills-$version.tgz" oci://ghcr.io/damnedmaker/charts

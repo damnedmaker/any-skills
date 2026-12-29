@@ -6,7 +6,7 @@ A skill is what Claude Code and other agents know as a `SKILL.md`: a name, a des
 
 ## Install
 
-`go install github.com/szymonrychu/any-skills/cmd/any-skills@latest`, a release zip, or the container image `ghcr.io/szymonrychu/any-skills`. See [install](docs/running/install.md).
+`go install github.com/szymonrychu/any-skills/cmd/any-skills@latest`, a release zip, or the container image `ghcr.io/damnedmaker/any-skills`. See [install](docs/running/install.md).
 
 ## Try it
 
