@@ -16,11 +16,11 @@ curl -sf http://127.0.0.1:7878/api/v1/skills/release | grep -q 'Tag, then push'
 kill "$server"
 ```
 
-The routes are in the [API reference](../reference/api.md). The release image `ghcr.io/szymonrychu/any-skills` (multi-arch, non-root) runs `any-skills serve` on port 8080; CI runs this block verbatim against the snapshot image:
+The routes are in the [API reference](../reference/api.md). The release image `ghcr.io/damnedmaker/any-skills` (multi-arch, non-root) runs `any-skills serve` on port 8080; CI runs this block verbatim against the snapshot image:
 
 ```sh image
 docker run -d --rm --name any-skills -p 127.0.0.1:8080:8080 \
-  ghcr.io/szymonrychu/any-skills:latest serve --listen 0.0.0.0:8080 --insecure
+  ghcr.io/damnedmaker/any-skills:latest serve --listen 0.0.0.0:8080 --insecure
 curl -sf --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors http://127.0.0.1:8080/readyz
 ```
 

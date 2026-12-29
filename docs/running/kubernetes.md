@@ -8,7 +8,7 @@ Create the database Secret, then install from the OCI registry (chart version an
 
 ```sh
 kubectl create secret generic any-skills-db --from-literal=url='postgres://anyskills:CHANGE_ME@db.example.com:5432/anyskills?sslmode=require'
-helm install any-skills oci://ghcr.io/szymonrychu/charts/any-skills --version 0.15.4 \
+helm install any-skills oci://ghcr.io/damnedmaker/charts/any-skills --version 0.18.1 \
   --set database.driver=postgres --set secretEnv.databaseUrl.secretName=any-skills-db \
   --set config.auth.oidc.issuer=https://id.example.com/realms/main \
   --set config.auth.oidc.audience=any-skills \
@@ -19,7 +19,7 @@ The chart leaves the [web UI](web-ui.md) off (`config.server.roles` is `[api, mc
 
 ```sh
 openssl rand -hex 32 | tr -d '\n' | kubectl create secret generic any-skills-ui --from-file=session-key=/dev/stdin
-helm upgrade any-skills oci://ghcr.io/szymonrychu/charts/any-skills --version 0.15.4 --reuse-values \
+helm upgrade any-skills oci://ghcr.io/damnedmaker/charts/any-skills --version 0.18.1 --reuse-values \
   --set 'config.server.roles={api,mcp,ui}' \
   --set config.auth.oidc.client_id=any-skills-ui \
   --set secretEnv.uiSessionKey.secretName=any-skills-ui

@@ -20,7 +20,7 @@ So:
 With the chart installed as on the [Kubernetes page](../running/kubernetes.md), keep your settings and take the new defaults (Helm 3.14 or newer):
 
 ```sh
-helm upgrade any-skills oci://ghcr.io/szymonrychu/charts/any-skills --version X.Y.Z --reset-then-reuse-values
+helm upgrade any-skills oci://ghcr.io/damnedmaker/charts/any-skills --version X.Y.Z --reset-then-reuse-values
 ```
 
 An `image.tag` you set earlier is kept too, and keeps the old image until you change it.

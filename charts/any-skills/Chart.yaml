@@ -4,9 +4,9 @@ description: "Skills for AI agents: one any-skills service (HTTP API, MCP and we
 type: application
 version: 0.2.0
 appVersion: "0.2.0"
-home: https://github.com/szymonrychu/any-skills
+home: https://github.com/damnedmaker/any-skills
 sources:
-  - https://github.com/szymonrychu/any-skills
+  - https://github.com/damnedmaker/any-skills
 license: Apache-2.0
 annotations:
-  org.opencontainers.image.source: https://github.com/szymonrychu/any-skills
+  org.opencontainers.image.source: https://github.com/damnedmaker/any-skills
