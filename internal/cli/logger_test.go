@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,6 +23,8 @@ func TestSchemaWarningUsesConfiguredLogger(t *testing.T) {
 	if err := os.WriteFile(cfg, []byte(yaml), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	old := slog.Default()
+	t.Cleanup(func() { slog.SetDefault(old) })
 	stdLog := log.Writer()
 	var stderr bytes.Buffer
 	migrate := func() {
