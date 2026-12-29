@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- ci: checkouts that push nothing no longer keep the repository token on disk.
+
 ## v0.18.1 - 2026-12-29
 
 - Images and chart are published to `ghcr.io/damnedmaker/any-skills` and `ghcr.io/damnedmaker/charts/any-skills`.

@@ -27,6 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Tag must be an ancestor of main
         run: |
           case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "run release on a vX.Y.Z tag ref" >&2; exit 1;; esac
