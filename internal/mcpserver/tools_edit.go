@@ -258,7 +258,7 @@ func registerEdit(s *mcp.Server, t tools) {
 		func(ctx context.Context, p skills.Principal, in skillDeleteIn) (deletedOut[string], error) {
 			return deletedOut[string]{in.Name}, svc.DeleteSkill(ctx, p, in.Name, in.Rev)
 		})
-	add(s, t, rw("skill_put", "Create or replace a skill's text from markdown and publish it in one call. Files are kept. To replace an existing skill pass its draft_rev from outline_get (or the error text of a stale call)."),
+	add(s, t, rw("skill_put", "Create or replace a skill's text from markdown and publish it in one call. Files are kept. To replace an existing skill pass its draft_rev from outline_get (or the error text of a stale call). For an agent login outside the server's auth.agent_publish_group the draft is stored and publishing is refused."),
 		func(ctx context.Context, p skills.Principal, in skillPutIn) (versionOut, error) {
 			v, err := svc.PutSkill(ctx, p, skills.PutInput{
 				SkillInput: skills.SkillInput{Name: in.Name, Description: in.Description, Trigger: in.Trigger, Category: in.Category, Markdown: in.Markdown},

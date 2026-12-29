@@ -21,6 +21,8 @@ Per tenant, `access` lists groups:
 | `writers` | create and change data |
 | `admins` | every role, publishing over a failed check, bringing back deleted skills, and the admin commands |
 
+One exception: an [agent client](#agent-clients) publishes only when its login is also in the group named by `auth.agent_publish_group`, whatever its role ([which agents may publish](agents.md#which-agents-may-publish)).
+
 A tenant without an `access` block uses the top-level `access`. `local.principal.groups: ["*"]` is for local mode only.
 
 ## Agent clients

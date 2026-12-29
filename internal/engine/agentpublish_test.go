@@ -71,6 +71,45 @@ func TestAgentPublishesOnlyInThePublishGroup(t *testing.T) {
 	}
 }
 
+// Nothing waits when the draft is what is already published, so an agent that
+// may not publish gets the published version and no draft is left listed.
+func TestAgentRepeatingThePublishedSkillIsNotRefused(t *testing.T) {
+	const md = "# One\n\nText.\n"
+	e := newEngine(t, func(c *config.Config) { c.Import.AgentRepos = []string{"*"} })
+	f, _ := fakeRepo(t)
+	useGitHub(e, f)
+	ctx := t.Context()
+	agent := who(tenantA, "w")
+	agent.AgentClient = true
+	must(e.CreateCategory(ctx, writer(), "git"))
+	put := skills.PutInput{Name: "put", Category: "git", Description: "d", Markdown: md}
+	must(e.PutSkill(ctx, writer(), put))
+	imp := skills.RepoImportInput{Repo: repo, Version: "v1", SHA: shaV1, Category: "git", Skills: picks("skills/eng/beta"), Publish: true}
+	must(e.RepoImport(ctx, writer(), imp))
+
+	published := func(name string) {
+		t.Helper()
+		d := must(e.GetDraft(ctx, writer(), name))
+		if d.Version != 1 || d.Changed {
+			t.Errorf("%s: version %d, changed %v", name, d.Version, d.Changed)
+		}
+	}
+	put.DraftRev = must(e.GetDraft(ctx, writer(), "put")).DraftRev
+	if v := must(e.PutSkill(ctx, agent, put)); v.Version != 1 {
+		t.Errorf("put = %+v", v)
+	}
+	published("put")
+	d := must(e.GetDraft(ctx, writer(), "put"))
+	if v := must(e.Publish(ctx, agent, "put", skills.PublishInput{DraftRev: d.DraftRev})); v.Version != 1 {
+		t.Errorf("publish = %+v", v)
+	}
+	r := must(e.RepoImport(ctx, agent, imp))
+	if res := resultOf(t, r, "skills/eng/beta"); res.Version != 1 || res.Reason != "" {
+		t.Errorf("import = %+v", res)
+	}
+	published("beta")
+}
+
 // A restored version is a draft like any other, so it does not publish either.
 func TestRestoreByAnAgentWaitsForAPerson(t *testing.T) {
 	e := newEngine(t)

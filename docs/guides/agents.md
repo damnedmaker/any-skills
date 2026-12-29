@@ -89,3 +89,5 @@ auth:
 ```
 
 The login still needs the write role; no role, admin included, stands in for the group. The group belongs to the login, so agents that share one login share the right, whatever the agent header says. An agent whose token client is not in `auth.agent_clients` counts as a person and is not stopped: list every client agents use. The setting without that list is refused at start.
+
+Only publishing waits for a person. A rename, a category change and a delete by an agent with the write role still take effect at once.

@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -66,13 +67,11 @@ func agentPublish(name string, draftRev int) error {
 // publishTx publishes the draft of the locked skill s as its next version, in the
 // transaction of the caller, and updates s. The published text is exactly the
 // compiled draft. A draft that equals the published version gives that version
-// back and changes nothing. The caller has checked the draft revision and, for
+// back and writes no version, so an agent that may not publish gets it too. The
+// caller has checked the draft revision and, for
 // admin says whether the caller holds the admin role of the tenant; Override
 // without it is refused here, so no caller can skip the gate.
 func (e *Engine) publishTx(ctx context.Context, tx *store.Tx, p skills.Principal, s *store.Skill, in skills.PublishInput, admin bool) (skills.Version, error) {
-	if !e.agentMayPublish(p) {
-		return skills.Version{}, agentPublish(s.Name, s.DraftRev)
-	}
 	if in.Override && p.AgentClient {
 		return skills.Version{}, skills.Refused(skills.ErrForbidden, "publishing over the check is done by an admin in the web UI")
 	}
@@ -111,6 +110,9 @@ func (e *Engine) publishTx(ctx context.Context, tx *store.Tx, p skills.Principal
 			}
 			return versionOf(s.Name, cur), nil
 		}
+	}
+	if !e.agentMayPublish(p) {
+		return skills.Version{}, agentPublish(s.Name, s.DraftRev)
 	}
 	if strings.TrimSpace(s.Description) == "" {
 		return skills.Version{}, invalidf("not published: %s has no description; give it one first", s.Name)
@@ -229,11 +231,13 @@ func (e *Engine) PutSkill(ctx context.Context, p skills.Principal, in skills.Put
 		if err != nil {
 			return err
 		}
-		if !e.agentMayPublish(p) {
-			waits = agentPublish(s.Name, s.DraftRev)
+		out, err = e.publishTx(ctx, tx, p, &s, skills.PublishInput{DraftRev: s.DraftRev, Note: in.Note}, false)
+		// The refusal of an agent comes before publishTx writes anything, so the
+		// draft is committed and the refusal returned after it.
+		if errors.Is(err, skills.ErrForbidden) && !e.agentMayPublish(p) {
+			waits = err
 			return nil
 		}
-		out, err = e.publishTx(ctx, tx, p, &s, skills.PublishInput{DraftRev: s.DraftRev, Note: in.Note}, false)
 		return err
 	})
 	if err == nil {
