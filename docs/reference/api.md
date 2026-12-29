@@ -7,6 +7,7 @@ Reading a draft is always under `/draft`; the plain `GET /skills/{name}` is the 
 | Route | Purpose | Success |
 |---|---|---|
 | `GET /healthz`, `GET /readyz` | liveness, store readiness | 200 |
+| `GET /api/v1/version` | the version of the running server, `{"version":"..."}` | 200 |
 | `GET /api/v1/whoami` | subject, tenant, groups, admin and the roles held | 200 |
 | `GET /api/v1/tenants` | the tenants the caller's groups grant, `{"tenants":[...],"default":""}` (`default` is `tenancy.default_tenant` when granted); needs no `X-Any-Skills-Tenant` and ignores it | 200 |
 | `GET /categories`, `POST /categories` | list, create (`{"name"}`) | 200, 201 |
