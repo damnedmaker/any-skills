@@ -2,6 +2,7 @@ package gitexport_test
 
 import (
 	"bytes"
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/pem"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -64,12 +66,25 @@ func newKey(t *testing.T) (ssh.Signer, string) {
 }
 
 type fixture struct {
-	t    *testing.T
-	e    *engine.Engine
-	repo string // the bare repository behind the SSH server
-	x    *gitexport.Exporter
-	log  bytes.Buffer
-	down atomic.Bool // the server refuses pushes
+	t     *testing.T
+	e     *engine.Engine
+	p     skills.Principal // who publishes and deletes
+	repo  string           // the bare repository behind the SSH server
+	x     *gitexport.Exporter
+	log   bytes.Buffer
+	down  atomic.Bool  // the server refuses pushes
+	conns atomic.Int32 // made to the server
+}
+
+// counted counts the files the export reads.
+type counted struct {
+	*engine.Engine
+	files int
+}
+
+func (c *counted) GetFile(ctx context.Context, p skills.Principal, name, path string, version int) (skills.File, error) {
+	c.files++
+	return c.Engine.GetFile(ctx, p, name, path, version)
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -80,7 +95,8 @@ func newFixture(t *testing.T) *fixture {
 	cfg.Database = config.Database{Driver: "sqlite", URL: "file:" + filepath.Join(t.TempDir(), "skills.db")}
 	f.e = must(engine.New(t.Context(), &cfg, ""))
 	t.Cleanup(func() { _ = f.e.Close() })
-	must(f.e.CreateCategory(t.Context(), f.e.LocalPrincipal(), "tools"))
+	f.p = f.e.LocalPrincipal()
+	must(f.e.CreateCategory(t.Context(), f.p, "tools"))
 	host, _ := newKey(t)
 	client, keyFile := newKey(t)
 	f.x = &gitexport.Exporter{Engine: f.e, Log: slog.New(slog.NewTextHandler(&f.log, nil)), Remote: gitexport.Remote{ExportGit: config.ExportGit{
@@ -114,6 +130,7 @@ func (f *fixture) serve(host ssh.Signer, client ssh.PublicKey) string {
 
 func (f *fixture) session(c net.Conn, conf *ssh.ServerConfig) {
 	defer func() { _ = c.Close() }()
+	f.conns.Add(1)
 	_, chans, reqs, err := ssh.NewServerConn(c, conf)
 	if err != nil {
 		return
@@ -146,7 +163,7 @@ func (f *fixture) session(c net.Conn, conf *ssh.ServerConfig) {
 
 func (f *fixture) publish(name, text string, files ...string) {
 	f.t.Helper()
-	ctx, p := f.t.Context(), f.e.LocalPrincipal()
+	ctx, p := f.t.Context(), f.p
 	if _, err := f.e.GetDraft(ctx, p, name); err != nil {
 		must(f.e.CreateSkill(ctx, p, skills.SkillInput{Name: name, Description: "About " + name, Category: "tools", Markdown: "# " + name + "\n"}))
 	}
@@ -158,7 +175,7 @@ func (f *fixture) publish(name, text string, files ...string) {
 
 func (f *fixture) remove(name string) {
 	f.t.Helper()
-	ctx, p := f.t.Context(), f.e.LocalPrincipal()
+	ctx, p := f.t.Context(), f.p
 	if err := f.e.DeleteSkill(ctx, p, name, must(f.e.GetDraft(ctx, p, name)).Rev); err != nil {
 		f.t.Fatal(err)
 	}
@@ -205,9 +222,12 @@ func TestPublishChangeAndDeleteReachTheRepository(t *testing.T) {
 		t.Fatalf("SKILL.md = %q", md)
 	}
 	f.backlog("0")
+	c := &counted{Engine: f.e}
+	f.x.Engine = c
+	conns := f.conns.Load()
 	f.pass()
-	if got := f.commits(); got != "1" {
-		t.Fatalf("an idle pass committed: %s", got)
+	if got := f.commits(); got != "1" || c.files != 0 || f.conns.Load() != conns {
+		t.Fatalf("an idle pass: %s commits, %d files read, %d new connections", got, c.files, f.conns.Load()-conns)
 	}
 
 	f.publish("a", "two")
@@ -276,9 +296,26 @@ func TestForeignFilesStay(t *testing.T) {
 	f.publish("taken", "mine")
 	f.pass()
 	f.backlog("1")
-	if !strings.Contains(f.log.String(), "default/taken") {
-		t.Fatalf("log = %s", f.log.String())
+
+	// the conflict is known: an idle pass does not look again
+	conns := f.conns.Load()
+	f.pass()
+	f.backlog("1")
+	if got := f.conns.Load(); got != conns {
+		t.Fatalf("an idle pass connected: %d, then %d", conns, got)
 	}
+
+	// a path that is not safe in git leaves the skill as the branch has it
+	f.publish("a", "two", "hooks/.git/config")
+	f.pass()
+	f.backlog("2")
+	if got := run(t, f.repo, "show", "main:default/a/docs/extra.txt"); got != "one" {
+		t.Fatalf("a = %q", got)
+	}
+	if n := strings.Count(f.log.String(), "did not make"); n != 1 || !strings.Contains(f.log.String(), "default/taken") {
+		t.Fatalf("the conflict was logged %d times: %s", n, f.log.String())
+	}
+
 	f.remove("a")
 	f.remove("taken")
 	f.pass()
@@ -288,17 +325,87 @@ func TestForeignFilesStay(t *testing.T) {
 	f.backlog("0")
 }
 
-func TestUnsafePathLeavesTheSkillOut(t *testing.T) {
+func TestAnIdenticalFolderIsOursOnlyWithoutAList(t *testing.T) {
+	cases := []struct {
+		name    string
+		list    func(path string) error // what happens to the list
+		backlog string
+		after   string // the branch once the skill is deleted
+	}{
+		{"the list is lost", os.Remove, "0", ".any-skills-export"},
+		{"the list does not name it", func(path string) error { return os.WriteFile(path, nil, 0o600) }, "1",
+			".any-skills-export default/a/SKILL.md default/a/docs/extra.txt"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t)
+			f.publish("a", "one")
+			f.pass()
+			work := t.TempDir()
+			run(t, work, "clone", "-q", f.repo, ".")
+			if err := c.list(filepath.Join(work, gitexport.Manifest)); err != nil {
+				t.Fatal(err)
+			}
+			run(t, work, "commit", "-qam", "list")
+			run(t, work, "push", "-q", f.repo, "main")
+			f.x = &gitexport.Exporter{Engine: f.e, Remote: f.x.Remote, Log: f.x.Log}
+			f.pass()
+			f.backlog(c.backlog)
+			f.remove("a")
+			f.pass()
+			if got := f.files(); got != c.after {
+				t.Fatalf("files = %s", got)
+			}
+		})
+	}
+}
+
+func TestEveryTenantHasItsFolder(t *testing.T) {
 	f := newFixture(t)
 	f.publish("a", "one")
-	f.publish("b", "one")
+	for _, tenant := range []skills.TenantID{"other", "aux"} {
+		f.p.TenantID = tenant
+		must(f.e.CreateCategory(t.Context(), f.p, "tools"))
+		f.publish("a", string(tenant))
+	}
+	f.p.TenantID = "other"
+	f.publish("nul", "two")
 	f.pass()
-	f.publish("a", "two", "hooks/.git/config")
-	f.publish("b", "two")
-	f.pass()
-	f.backlog("1")
-	if a, b := run(t, f.repo, "show", "main:default/a/docs/extra.txt"), run(t, f.repo, "show", "main:default/b/docs/extra.txt"); a != "one" || b != "two" {
-		t.Fatalf("a = %q, b = %q", a, b)
+	// Windows keeps aux and nul for devices, so neither becomes a folder
+	f.backlog("2")
+	if got := f.files(); got != ".any-skills-export default/a/SKILL.md default/a/docs/extra.txt other/a/SKILL.md other/a/docs/extra.txt" {
+		t.Fatalf("files = %s", got)
+	}
+	if got := run(t, f.repo, "show", "main:other/a/docs/extra.txt"); got != "other" {
+		t.Fatalf("other/a = %q", got)
+	}
+}
+
+func TestPassesAtAHangingServerLeaveNothingBehind(t *testing.T) {
+	f := newFixture(t)
+	f.publish("a", "one")
+	// the kernel takes the connections, nothing ever answers on them
+	ln := must(net.Listen("tcp", "127.0.0.1:0"))
+	t.Cleanup(func() { _ = ln.Close() })
+	f.x.Remote.URL, f.x.Remote.Timeout = "ssh://git@"+ln.Addr().String()+"/skills.git", 200*time.Millisecond
+	before := runtime.NumGoroutine()
+	for range 3 {
+		if err := f.x.Pass(t.Context()); err == nil || err.Error() != "the git server did not answer in time" {
+			t.Fatalf("err = %v", err)
+		}
+	}
+	c := must(ln.Accept())
+	t.Cleanup(func() { _ = c.Close() })
+	if err := c.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.Copy(io.Discard, c); err != nil {
+		t.Fatalf("the connection was not closed: %v", err)
+	}
+	for end := time.Now().Add(10 * time.Second); runtime.NumGoroutine() > before; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("goroutines: %d before, %d after", before, runtime.NumGoroutine())
+		}
 	}
 }
 
@@ -320,11 +427,6 @@ func TestErrorsAreFixedText(t *testing.T) {
 				t.Fatal(err)
 			}
 		}, "the SSH key file cannot be read or holds no private key without a passphrase"},
-		{"a server that hangs", func(t *testing.T, f *fixture) {
-			ln := must(net.Listen("tcp", "127.0.0.1:0"))
-			t.Cleanup(func() { _ = ln.Close() })
-			f.x.Remote.URL, f.x.Remote.Timeout = "ssh://git@"+ln.Addr().String()+"/skills.git", 200*time.Millisecond
-		}, "the git server did not answer in time"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

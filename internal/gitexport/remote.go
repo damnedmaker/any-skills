@@ -5,6 +5,7 @@ import (
 	"errors"
 	"maps"
 	"net"
+	"net/url"
 	"os"
 	"slices"
 	"sort"
@@ -21,6 +22,7 @@ import (
 	gitssh "github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"github.com/go-git/go-git/v5/storage/memory"
 	"golang.org/x/crypto/ssh"
+	"golang.org/x/net/proxy"
 
 	"github.com/szymonrychu/any-skills/internal/config"
 )
@@ -28,6 +30,33 @@ import (
 // Manifest is the file at the root of the branch that lists the folders the
 // export made, one <tenant>/<skill> per line. It changes nothing else.
 const Manifest = ".any-skills-export"
+
+// The library's SSH handshake knows no deadline and takes no dialer, but it
+// dials through a proxy when told to: this one puts the deadline it is given as
+// the host on the connection. It dials as the library itself would.
+const dialScheme = "any-skills-deadline"
+
+func init() {
+	proxy.RegisterDialerType(dialScheme, func(u *url.URL, _ proxy.Dialer) (proxy.Dialer, error) {
+		d, err := time.ParseDuration(u.Host)
+		return deadlineDialer(d), err
+	})
+}
+
+// deadlineDialer closes off every exchange on its connections after that long.
+type deadlineDialer time.Duration
+
+func (d deadlineDialer) Dial(network, addr string) (net.Conn, error) {
+	return d.DialContext(context.Background(), network, addr)
+}
+
+func (d deadlineDialer) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
+	c, err := proxy.Dial(ctx, network, addr)
+	if err != nil {
+		return nil, err
+	}
+	return c, c.SetDeadline(time.Now().Add(time.Duration(d)))
+}
 
 // The errors of a sync are fixed text: the library's own may quote the URL,
 // the key file or what the server said.
@@ -44,11 +73,27 @@ var (
 type Remote struct {
 	config.ExportGit
 	Timeout time.Duration // of one sync, 2 minutes when 0
+
+	abandoned chan result // of an exchange that outlived its sync
+}
+
+type result struct {
+	done      map[string]plumbing.Hash
+	conflicts []string
+	err       error
 }
 
 // sync makes the branch hold the folders of want and returns what it holds
 // afterwards, and the folders it left alone because the export did not make them.
-func (r Remote) sync(ctx context.Context, st *memory.Storage, want map[string]plumbing.Hash) (map[string]plumbing.Hash, []string, error) {
+func (r *Remote) sync(ctx context.Context, st *memory.Storage, want map[string]plumbing.Hash) (map[string]plumbing.Hash, []string, error) {
+	if r.abandoned != nil {
+		select {
+		case <-r.abandoned:
+			r.abandoned = nil
+		default:
+			return nil, nil, errTimeout
+		}
+	}
 	auth, err := r.auth()
 	if err != nil {
 		return nil, nil, err
@@ -59,33 +104,34 @@ func (r Remote) sync(ctx context.Context, st *memory.Storage, want map[string]pl
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	type result struct {
-		done      map[string]plumbing.Hash
-		conflicts []string
-		err       error
-	}
-	// The SSH handshake of the library knows no deadline, so a server that hangs
-	// is left behind instead of holding up the next pass or the shutdown.
+	// The handshake does not watch ctx either, so a server that hangs is left
+	// behind instead of holding up the shutdown; its deadline ends it later.
 	ch := make(chan result, 1)
-	go func() {
-		done, conflicts, err := r.exchange(ctx, st, auth, maps.Clone(want))
+	go func(r Remote) {
+		done, conflicts, err := r.exchange(ctx, st, auth, maps.Clone(want), transport.ProxyOptions{URL: dialScheme + "://" + timeout.String()})
 		ch <- result{done, conflicts, err}
-	}()
+	}(*r)
 	select {
 	case <-ctx.Done():
+		r.abandoned = ch
 		return nil, nil, errTimeout
 	case res := <-ch:
-		if res.err != nil && auth.wrongHost.Load() {
+		switch {
+		case res.err == nil:
+		case auth.wrongHost.Load():
 			res.err = errHostKey
+		case !errors.Is(res.err, errFetch) && !errors.Is(res.err, errPush):
+			res.err = errContent
 		}
 		return res.done, res.conflicts, res.err
 	}
 }
 
-func (r Remote) exchange(ctx context.Context, st *memory.Storage, auth *sshAuth, want map[string]plumbing.Hash) (map[string]plumbing.Hash, []string, error) {
+// exchange returns errFetch, errPush or what went wrong with the content.
+func (r Remote) exchange(ctx context.Context, st *memory.Storage, auth *sshAuth, want map[string]plumbing.Hash, dial transport.ProxyOptions) (map[string]plumbing.Hash, []string, error) {
 	rem := git.NewRemote(st, &gitconfig.RemoteConfig{Name: "origin", URLs: []string{r.URL}})
 	branch, tracking := plumbing.NewBranchReferenceName(r.Branch), plumbing.NewRemoteReferenceName("origin", r.Branch)
-	err := rem.FetchContext(ctx, &git.FetchOptions{Auth: auth, Depth: 1, Tags: git.NoTags,
+	err := rem.FetchContext(ctx, &git.FetchOptions{Auth: auth, Depth: 1, Tags: git.NoTags, ProxyOptions: dial,
 		RefSpecs: []gitconfig.RefSpec{gitconfig.RefSpec("+" + branch + ":" + tracking)}})
 	root, parents := entries{}, []plumbing.Hash(nil)
 	switch {
@@ -96,44 +142,44 @@ func (r Remote) exchange(ctx context.Context, st *memory.Storage, auth *sshAuth,
 	default:
 		ref, err := st.Reference(tracking)
 		if err != nil {
-			return nil, nil, errContent
+			return nil, nil, err
 		}
 		commit, err := object.GetCommit(st, ref.Hash())
 		if err != nil {
-			return nil, nil, errContent
+			return nil, nil, err
 		}
 		parents = []plumbing.Hash{commit.Hash}
 		if root, err = readTree(st, commit.TreeHash); err != nil {
-			return nil, nil, errContent
+			return nil, nil, err
 		}
 	}
 	done, changed, conflicts, err := merge(st, root, want)
 	if err != nil {
-		return nil, nil, errContent
+		return nil, nil, err
 	}
 	if len(changed) == 0 {
 		return done, conflicts, nil
 	}
 	tree, err := root.write(st)
 	if err != nil {
-		return nil, nil, errContent
+		return nil, nil, err
 	}
 	who := object.Signature{Name: "any-skills", Email: "any-skills@localhost", When: time.Now().UTC()}
 	o := st.NewEncodedObject()
 	c := object.Commit{Author: who, Committer: who, TreeHash: tree, ParentHashes: parents,
 		Message: "Export published skills\n\n" + strings.Join(changed, "\n") + "\n"}
 	if err := c.Encode(o); err != nil {
-		return nil, nil, errContent
+		return nil, nil, err
 	}
 	h, err := st.SetEncodedObject(o)
 	if err == nil {
 		err = st.SetReference(plumbing.NewHashReference(branch, h))
 	}
 	if err != nil {
-		return nil, nil, errContent
+		return nil, nil, err
 	}
 	// not a forced push: a commit made since the fetch refuses it, and the next pass starts from that one
-	if err := rem.PushContext(ctx, &git.PushOptions{Auth: auth, RefSpecs: []gitconfig.RefSpec{gitconfig.RefSpec(branch + ":" + branch)}}); err != nil {
+	if err := rem.PushContext(ctx, &git.PushOptions{Auth: auth, ProxyOptions: dial, RefSpecs: []gitconfig.RefSpec{gitconfig.RefSpec(branch + ":" + branch)}}); err != nil {
 		return nil, nil, errPush
 	}
 	return done, conflicts, nil
@@ -143,7 +189,8 @@ func (r Remote) exchange(ctx context.Context, st *memory.Storage, auth *sshAuth,
 // lists and want does not, and writes the new manifest.
 func merge(st *memory.Storage, root entries, want map[string]plumbing.Hash) (done map[string]plumbing.Hash, changed, conflicts []string, err error) {
 	owned := map[string]bool{}
-	if e, ok := root[Manifest]; ok {
+	e, listed := root[Manifest]
+	if listed {
 		b, err := object.GetBlob(st, e.Hash)
 		if err != nil {
 			return nil, nil, nil, err
@@ -179,8 +226,11 @@ func merge(st *memory.Storage, root entries, want map[string]plumbing.Hash) (don
 		t := tenants[tenant]
 		have, exists := t[skill]
 		h, wanted := want[dir]
+		// A folder the list lacks is somebody's, identical or not. Without any
+		// list, one that holds just what would be written is taken back.
+		foreign := exists && !owned[dir] && (listed || have.Hash != h || have.Mode != filemode.Dir)
 		switch {
-		case t == nil || wanted && exists && !owned[dir] && have.Hash != h:
+		case t == nil || wanted && foreign:
 			delete(owned, dir)
 			if wanted {
 				conflicts = append(conflicts, dir)

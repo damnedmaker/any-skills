@@ -4,10 +4,13 @@ package gitexport
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -35,15 +38,19 @@ type Exporter struct {
 	Interval time.Duration
 	Log      *slog.Logger
 
-	done map[string]plumbing.Hash // folder to tree as last seen in the repository
+	// done maps a folder to the fingerprint of the skill as the repository was
+	// last brought up to date with it, conflicts are those of the folders that
+	// were left alone then.
+	done      map[string]plumbing.Hash
+	conflicts []string
 
 	mu          sync.Mutex
 	lastSuccess time.Time
 	backlog     int
 }
 
-// unreadable stands for the tree of a skill that cannot be exported now: what
-// the repository holds of it stays.
+// unreadable stands for the tree or fingerprint of a skill that cannot be
+// exported now: what the repository holds of it stays.
 var unreadable plumbing.Hash
 
 // Run passes now and then every Interval until ctx ends.
@@ -62,48 +69,86 @@ func (x *Exporter) Run(ctx context.Context) {
 	}
 }
 
-// Pass builds the folder of every current published skill and, when one differs
-// from what the repository was last seen to hold, commits and pushes them.
+// published is one skill as a pass found it.
+type published struct {
+	ref engine.VersionRef
+	doc skills.SkillDoc
+}
+
+// Pass fingerprints every current published skill and, when one differs from
+// what the repository was last brought up to date with, reads their files,
+// commits and pushes them.
 func (x *Exporter) Pass(ctx context.Context) error {
 	refs, err := x.Engine.CurrentVersions(ctx)
 	if err != nil {
 		return fmt.Errorf("list the published skills: %w", err)
 	}
-	st := memory.NewStorage()
-	want := make(map[string]plumbing.Hash, len(refs))
+	seen := make(map[string]plumbing.Hash, len(refs))
+	found := make(map[string]published, len(refs))
+	leftOut := func(dir string, err error) {
+		seen[dir] = unreadable
+		x.Log.Warn("git export left a skill out", "folder", dir, "err", err)
+	}
 	for _, r := range refs {
 		dir := string(r.Tenant) + "/" + r.Skill
 		if !validDir(dir) {
-			x.Log.Warn("git export left a skill out", "tenant", r.Tenant, "skill", r.Skill, "err", "not a valid folder name")
+			leftOut(dir, errors.New("not a valid folder name"))
 			continue
 		}
-		if want[dir], err = x.skillTree(ctx, st, r); err != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			want[dir] = unreadable
-			x.Log.Warn("git export left a skill out", "tenant", r.Tenant, "skill", r.Skill, "err", err)
+		doc, fp, err := x.fingerprint(ctx, r)
+		if err != nil {
+			leftOut(dir, err)
+			continue
 		}
+		seen[dir], found[dir] = fp, published{r, doc}
 	}
-	x.record(want, false)
-	if x.done == nil || !maps.Equal(want, x.done) {
-		done, conflicts, err := x.Remote.sync(ctx, st, want)
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	x.record(seen, false)
+	if x.done == nil || !maps.Equal(seen, x.done) {
+		st := memory.NewStorage()
+		want := maps.Clone(seen)
+		for dir, p := range found {
+			if want[dir], err = x.skillTree(ctx, st, p); err != nil {
+				leftOut(dir, err)
+				want[dir] = unreadable
+			}
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		synced, conflicts, err := x.Remote.sync(ctx, st, want)
 		if err != nil {
 			return err
 		}
-		for _, dir := range conflicts {
-			x.Log.Warn("git export left a skill out: the repository has a folder of that name that the export did not make", "folder", dir)
+		done := make(map[string]plumbing.Hash, len(seen))
+		for dir, tree := range synced {
+			// a skill that could not be read is not up to date, so it is tried again
+			if tree != unreadable {
+				done[dir] = seen[dir]
+			} else {
+				done[dir] = unreadable
+			}
 		}
-		x.done = done
+		for _, dir := range conflicts {
+			done[dir] = seen[dir]
+		}
+		if !slices.Equal(conflicts, x.conflicts) {
+			for _, dir := range conflicts {
+				x.Log.Warn("git export left a skill out: the repository has a folder of that name that the export did not make", "folder", dir)
+			}
+		}
+		x.done, x.conflicts = done, conflicts
 	}
-	x.record(want, true)
+	x.record(seen, true)
 	return nil
 }
 
 func (x *Exporter) record(want map[string]plumbing.Hash, success bool) {
 	n := 0
 	for dir, h := range want {
-		if got, ok := x.done[dir]; !ok || got != h || h == unreadable {
+		if got, ok := x.done[dir]; !ok || got != h || h == unreadable || slices.Contains(x.conflicts, dir) {
 			n++
 		}
 	}
@@ -138,19 +183,35 @@ any_skills_git_export_backlog_skills %d
 `, last, backlog)
 }
 
-// skillTree stores the files of a published version and returns their tree.
-func (x *Exporter) skillTree(ctx context.Context, st *memory.Storage, r engine.VersionRef) (plumbing.Hash, error) {
-	p := skills.Principal{Subject: "exporter", TenantID: r.Tenant, AllGroups: true}
-	doc, err := x.Engine.GetSkill(ctx, p, r.Skill, r.Version)
+func principal(r engine.VersionRef) skills.Principal {
+	return skills.Principal{Subject: "exporter", TenantID: r.Tenant, AllGroups: true}
+}
+
+// fingerprint reads a published version without the content of its files and
+// hashes what its folder is made of: the text and the path, hash and mode of
+// each file.
+func (x *Exporter) fingerprint(ctx context.Context, r engine.VersionRef) (skills.SkillDoc, plumbing.Hash, error) {
+	doc, err := x.Engine.GetSkill(ctx, principal(r), r.Skill, r.Version)
 	if err != nil {
-		return unreadable, err
-	}
-	root := folder{}
-	if err := root.add(st, "SKILL.md", []byte(doc.Markdown), false); err != nil {
-		return unreadable, err
+		return doc, unreadable, err
 	}
 	for _, fi := range doc.Files {
-		f, err := x.Engine.GetFile(ctx, p, r.Skill, fi.Path, r.Version)
+		if !validPath(fi.Path) {
+			return doc, unreadable, fmt.Errorf("file path %q is not allowed in the repository", fi.Path)
+		}
+	}
+	b, err := json.Marshal([]any{doc.Markdown, doc.Files})
+	return doc, plumbing.ComputeHash(plumbing.BlobObject, b), err
+}
+
+// skillTree stores the files of a published version and returns their tree.
+func (x *Exporter) skillTree(ctx context.Context, st *memory.Storage, p published) (plumbing.Hash, error) {
+	root := folder{}
+	if err := root.add(st, "SKILL.md", []byte(p.doc.Markdown), false); err != nil {
+		return unreadable, err
+	}
+	for _, fi := range p.doc.Files {
+		f, err := x.Engine.GetFile(ctx, principal(p.ref), p.ref.Skill, fi.Path, p.ref.Version)
 		if err != nil {
 			return unreadable, err
 		}
@@ -162,9 +223,10 @@ func (x *Exporter) skillTree(ctx context.Context, st *memory.Storage, r engine.V
 }
 
 // validDir reports whether dir is a <tenant>/<skill> folder the export may own.
+// Like a file path, it must not hold a name Windows keeps for a device.
 func validDir(dir string) bool {
 	tenant, skill, ok := strings.Cut(dir, "/")
-	return ok && config.CheckTenant(tenant) == nil && skills.ValidName(skill)
+	return ok && config.CheckTenant(tenant) == nil && skills.ValidName(skill) && skills.ExportPathOK(dir)
 }
 
 // validPath reports whether p may be written: a safe relative path without a
@@ -187,9 +249,6 @@ type blob struct {
 }
 
 func (f folder) add(st *memory.Storage, path string, content []byte, executable bool) error {
-	if !validPath(path) {
-		return fmt.Errorf("file path %q is not allowed in the repository", path)
-	}
 	h, err := writeBlob(st, content)
 	if err != nil {
 		return err

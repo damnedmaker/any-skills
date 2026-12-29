@@ -29,11 +29,11 @@ With the chart, put the private key in a Secret of your own and name it in `gitE
 
 ## What is exported
 
-Every `interval` the server compares the current published version of each skill, in every tenant, with what it pushed last. When something differs it makes one commit: a published or changed skill is written to `<tenant>/<skill>/` as `SKILL.md` and its supporting files, and the folder of a deleted, renamed or purged skill is removed. Drafts are never exported. The history of the branch keeps earlier versions, those of deleted skills too.
+Every `interval` the server compares the current published version of each skill, in every tenant, with what it pushed last, and commits what differs: each skill goes to `<tenant>/<skill>/` as `SKILL.md` and its supporting files, and the folder of a deleted, renamed or purged skill is removed. Drafts are never exported, manual-only skills are. The history of the branch keeps earlier versions, those of deleted skills too.
 
-The file `.any-skills-export` at the root lists the folders the export made. It changes nothing outside them, so you can keep a README or other folders beside them; a change you make inside them is overwritten the next time something is exported. Do not edit the list.
+The file `.any-skills-export` at the root lists the folders the export made. It changes nothing outside them, so you can keep a README or other folders beside them; a change you make inside them is overwritten at the next export. Do not edit the list.
 
-A skill is left out, with a warning in the log, when a file path is not safe in git (such as `.git/config`), or when the repository already has a different folder of its name that the export did not make. What the branch holds of it stays, and the other skills are still exported.
+A skill is left out, with a warning in the log, when a file path or a folder name is not safe (such as `.git/config`, or `nul`, a device on Windows), or when the repository has a folder of its name that the export did not make, even an identical one. Only when the list is missing altogether, an identical folder is taken back as the export's own. A folder moved out of the way is filled at the next change of any skill or restart.
 
 ## Failures and metrics
 
@@ -46,4 +46,4 @@ While the export is on, the views listener (`views.listen`, port 8081 in the cha
 | `any_skills_git_export_last_success_timestamp_seconds` | When a pass last ended without an error; 0 for never since the start |
 | `any_skills_git_export_backlog_skills` | Skills whose published, changed or deleted state is not in git yet, those left out included |
 
-Alert when the first is older than a few intervals, or when the second stays above 0.
+Alert when the second stays above 0. The first also moves when nothing changed and git was not contacted, so a revoked key shows only at the next publish.
