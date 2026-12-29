@@ -26,6 +26,10 @@ func TestValidateRejects(t *testing.T) {
 		{"http issuer", "auth: {oidc: {issuer: 'http://idp.example.com'}}", "auth.oidc.issuer"},
 		{"bad remote url", "remote: {url: 'ftp://x'}", "remote.url"},
 		{"export registry without repository", "export: {oci: {registry: registry.example.com}}", "export.oci.repository"},
+		{"git export with a password", "export: {git: {url: 'https://user:changeme@git.example.com/skills.git'}}", "export.git.url: must be ssh://user@host/path or user@host:path, without a password"},
+		{"git export with a password over ssh", "export: {git: {url: 'ssh://user:changeme@git.example.com/skills.git'}}", "export.git.url"},
+		{"git export without key", "export: {git: {url: 'git@git.example.com:skills.git'}}", "export.git.key_file"},
+		{"git export without host key", "export: {git: {url: 'git@git.example.com:skills.git', key_file: /key}}", "export.git.host_key"},
 		{"bad log level", "log: {level: loud}", "log.level"},
 		{"removed session_ttl", "ui: {session_ttl: 8h}", "session_ttl"},
 	}
@@ -34,6 +38,9 @@ func TestValidateRejects(t *testing.T) {
 			_, _, err := config.Load(config.Options{Path: writeYAML(t, tt.yaml+"\n")})
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("want error containing %q, got %v", tt.want, err)
+			}
+			if strings.Contains(err.Error(), "changeme") {
+				t.Errorf("the error quotes the password: %v", err)
 			}
 			if !errorsIs(err, config.ErrInvalid) {
 				t.Errorf("want ErrInvalid: %v", err)

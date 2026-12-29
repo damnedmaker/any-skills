@@ -19,6 +19,7 @@ import (
 	"github.com/szymonrychu/any-skills/internal/config"
 	"github.com/szymonrychu/any-skills/internal/engine"
 	"github.com/szymonrychu/any-skills/internal/ghskills"
+	"github.com/szymonrychu/any-skills/internal/gitexport"
 	"github.com/szymonrychu/any-skills/internal/mcpserver"
 	"github.com/szymonrychu/any-skills/internal/ociexport"
 	"github.com/szymonrychu/any-skills/internal/skills"
@@ -70,6 +71,14 @@ func newServeCmd(deps *rootDeps) *cobra.Command {
 	cmd.Flags().StringVar(&listen, "listen", "", "listen address (overrides server.listen)")
 	cmd.Flags().BoolVar(&insecure, "insecure", false, "allow a non-loopback listen address without authentication")
 	return cmd
+}
+
+// runLoop runs f until the returned function, which waits for its end, is called.
+func runLoop(ctx context.Context, f func(context.Context)) func() {
+	ctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() { defer close(done); f(ctx) }()
+	return func() { cancel(); <-done }
 }
 
 func runServe(ctx context.Context, cmd *cobra.Command, cfg *config.Config, deps *rootDeps) (err error) {
@@ -153,13 +162,17 @@ func runServe(ctx context.Context, cmd *cobra.Command, cfg *config.Config, deps 
 		if o := cfg.Export.OCI; o.Registry != "" {
 			x := &ociexport.Exporter{Engine: e, Registry: o.Registry, Repository: o.Repository, Interval: o.Interval, Log: log,
 				Auth: authn.FromConfig(authn.AuthConfig{Username: os.Getenv(o.UsernameEnv), Password: os.Getenv(o.PasswordEnv)})}
-			xctx, stop := context.WithCancel(ctx)
-			done := make(chan struct{})
-			defer func() { <-done }()
-			defer stop()
-			go func() { defer close(done); x.Run(xctx) }()
+			defer runLoop(ctx, x.Run)()
 		}
-		views := &http.Server{Handler: web.NewViews(web.Options{Service: e, Auth: o.Auth, Log: log}, srv.Fail), ReadHeaderTimeout: 10 * time.Second}
+		mux := http.NewServeMux()
+		mux.Handle("/", web.NewViews(web.Options{Service: e, Auth: o.Auth, Log: log}, srv.Fail))
+		if g := cfg.Export.Git; g.URL != "" {
+			x := &gitexport.Exporter{Engine: e, Remote: gitexport.Remote{ExportGit: g}, Interval: g.Interval, Log: log}
+			defer runLoop(ctx, x.Run)()
+			// the metrics take no token, so they are on the port the ingress does not route
+			mux.Handle("GET /metrics", x)
+		}
+		views := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 		go func() { _ = views.Serve(vln) }()
 		defer func() {
 			sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

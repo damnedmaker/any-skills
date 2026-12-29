@@ -10,4 +10,7 @@ data:
     {{- if .Values.config.tenancy.feed.url -}}
     {{- $_ := set $extra "tenancy" (dict "feed" (dict "token_file" "/var/run/secrets/any-agents-projects/token")) -}}
     {{- end }}
+    {{- if .Values.gitExport.secretName -}}
+    {{- $_ := set $extra "export" (dict "git" (dict "key_file" "/var/run/secrets/any-skills-git/key")) -}}
+    {{- end }}
     {{- toYaml (mergeOverwrite (deepCopy .Values.config) $extra) | nindent 4 }}

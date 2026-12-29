@@ -165,11 +165,42 @@
         "oci": {
           "$ref": "#/$defs/ExportOCI",
           "description": "Export as OCI images in a registry."
+        },
+        "git": {
+          "$ref": "#/$defs/ExportGit",
+          "description": "Export as folders in a git repository."
         }
       },
       "additionalProperties": false,
       "type": "object",
       "description": "Export configures where published versions are exported to."
+    },
+    "ExportGit": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Repository address over SSH, ssh://user@host[:port]/path or user@host:path, without a password; empty turns the export off."
+        },
+        "branch": {
+          "type": "string",
+          "description": "Branch the export commits to; made when the repository has none of that name."
+        },
+        "key_file": {
+          "type": "string",
+          "description": "File holding the private SSH key, without a passphrase, that may write to the repository; required with url and read at each push."
+        },
+        "host_key": {
+          "type": "string",
+          "description": "Public host key of the git server, for example ssh-ed25519 AAAA...; required with url, a server with another key is refused."
+        },
+        "interval": {
+          "type": "integer",
+          "description": "How often the published skills are compared with what was pushed last, at least 1s."
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "ExportGit configures the one-way copy of the current published skills to a git branch over SSH."
     },
     "ExportOCI": {
       "properties": {

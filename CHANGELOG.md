@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Git export: a server with the API role copies the current published skills to a branch of a git repository over SSH, one folder per tenant and skill, after each publish, change and delete (`export.git`, chart value `gitExport` for the key). A failed push is tried again and never holds up publishing. See `docs/guides/git-export.md`.
+- With the git export on, the views listener serves `GET /metrics` without a token: when a pass last succeeded, and how many skills are not in git yet.
+
 ## v0.16.0 - 2026-12-29
 
 - CI: a change that adds or edits a migration is tested as an upgrade from the previous release and back (`mise run test:upgrade`).

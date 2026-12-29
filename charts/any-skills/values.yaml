@@ -45,6 +45,10 @@ config:
       # Empty turns the feed off; set it only with at least one tenant in config.tenancy.tenants and
       # config.tenancy.feed.groups. The chart mounts the token and sets token_file.
       url: ""
+  # export:
+  #   git:
+  #     url: git@git.example.com:owner/skills.git
+  #     host_key: ssh-ed25519 AAAA...
   # import:
   #   # Repositories an agent client may import from (owner/name, owner/*, or *).
   #   agent_repos: [owner/name]
@@ -69,6 +73,13 @@ secretEnv:
   uiSessionKey:
     secretName: ""
     key: session-key
+
+# Export of the published skills to a git repository (config.export.git, see
+# docs/guides/git-export.md). secretName names a Secret with the private SSH key,
+# which only the server container mounts; the chart then sets key_file.
+gitExport:
+  secretName: ""
+  key: ssh-key
 
 # Extra container env entries (name plus value or valueFrom.secretKeyRef).
 extraEnv: []
