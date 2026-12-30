@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 func header(t testing.TB, raw string) Header {

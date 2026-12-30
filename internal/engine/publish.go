@@ -10,10 +10,10 @@ import (
 
 	"github.com/pmezard/go-difflib/difflib"
 
-	"github.com/szymonrychu/any-skills/internal/check"
-	"github.com/szymonrychu/any-skills/internal/skillmd"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/check"
+	"github.com/damnedmaker/any-skills/internal/skillmd"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 // findings runs the publish check (C10) over the draft: SKILL.md in editing form,

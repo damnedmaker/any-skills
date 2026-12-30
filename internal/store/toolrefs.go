@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // PublishedToolNames returns, by skill name, the tools (server/name) the

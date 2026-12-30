@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/damnedmaker/any-skills/internal/ociexport"
 	"github.com/google/go-containerregistry/pkg/name"
 	"github.com/google/go-containerregistry/pkg/registry"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
-	"github.com/szymonrychu/any-skills/internal/ociexport"
 )
 
 func files() []ociexport.File {

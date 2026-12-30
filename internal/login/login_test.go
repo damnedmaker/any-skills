@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/auth/authtest"
-	"github.com/szymonrychu/any-skills/internal/login"
+	"github.com/damnedmaker/any-skills/internal/auth/authtest"
+	"github.com/damnedmaker/any-skills/internal/login"
 )
 
 const remote = "https://skills.example.com"

@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // liveTargets fails with skills.ErrNotFound unless every id is a live skill of

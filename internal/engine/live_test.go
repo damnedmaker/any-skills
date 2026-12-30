@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/ghskills"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/ghskills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // TestLiveMattpocockSkills runs L4 of the plan against the real

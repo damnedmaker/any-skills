@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Tree is what an archive holds: its skills, and problems that belong to no

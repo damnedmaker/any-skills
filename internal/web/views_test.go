@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/web"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/web"
 )
 
 func TestViewsRequireToken(t *testing.T) {

@@ -3,8 +3,8 @@ package engine_test
 import (
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 func syncer() skills.Principal {

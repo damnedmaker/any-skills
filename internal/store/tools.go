@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Tool is a row of tools; GoneAt is zero for a live tool.

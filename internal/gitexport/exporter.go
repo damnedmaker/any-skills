@@ -19,9 +19,9 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/filemode"
 	"github.com/go-git/go-git/v5/storage/memory"
 
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Source is what the exporter reads; *engine.Engine is one.

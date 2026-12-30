@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/skills/skillstest"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills/skillstest"
 )
 
 func TestFakeHasAFuncFieldPerMethod(t *testing.T) {

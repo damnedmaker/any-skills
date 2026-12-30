@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/ociexport"
+	"github.com/damnedmaker/any-skills/internal/ociexport"
 	"gopkg.in/yaml.v3"
 )
 

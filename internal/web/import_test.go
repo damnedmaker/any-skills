@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/ghskills"
-	"github.com/szymonrychu/any-skills/internal/ghskills/ghskillstest"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
-	"github.com/szymonrychu/any-skills/internal/web"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/ghskills"
+	"github.com/damnedmaker/any-skills/internal/ghskills/ghskillstest"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/web"
 )
 
 // Made-up commits of the fake repository.

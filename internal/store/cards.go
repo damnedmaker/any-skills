@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Card is a card row. Parent is zero for a root. Heading, Lead and Tail are the

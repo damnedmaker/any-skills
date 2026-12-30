@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 const (

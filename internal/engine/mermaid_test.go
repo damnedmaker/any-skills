@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/engine"
 )
 
 func TestMermaidDiagramFollowsRenames(t *testing.T) {

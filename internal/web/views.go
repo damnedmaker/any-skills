@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 type viewFunc func(*handler, skills.Principal, http.ResponseWriter, *http.Request) error

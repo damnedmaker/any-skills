@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 	"gopkg.in/yaml.v3"
 )
 

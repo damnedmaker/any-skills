@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skillmd"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skillmd"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // registerSkill adds the skill page: the cards of the draft for a writer, the

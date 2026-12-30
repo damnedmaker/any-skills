@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 func open(t *testing.T, d config.Database) *store.Store {

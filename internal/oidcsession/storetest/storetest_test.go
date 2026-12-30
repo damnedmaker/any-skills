@@ -3,8 +3,8 @@ package storetest_test
 import (
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/oidcsession"
-	"github.com/szymonrychu/any-skills/internal/oidcsession/storetest"
+	"github.com/damnedmaker/any-skills/internal/oidcsession"
+	"github.com/damnedmaker/any-skills/internal/oidcsession/storetest"
 )
 
 func TestMemoryKeepsTheContract(t *testing.T) {

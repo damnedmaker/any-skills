@@ -1,4 +1,4 @@
-module github.com/szymonrychu/any-skills
+module github.com/damnedmaker/any-skills
 
 go 1.27.0
 

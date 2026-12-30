@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // registerImport adds the import from GitHub pages: the form, the scan that

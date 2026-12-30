@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // fixtures reads every round trip fixture, by name without .md.

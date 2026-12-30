@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // TestReaderSeesNoDraftOnlySkill: a skill without a published version shows up

@@ -21,9 +21,9 @@ builds:
     flags: [-trimpath]
     ldflags:
       - -s -w
-      - -X github.com/szymonrychu/any-skills/internal/version.Version={{ .Version }}
-      - -X github.com/szymonrychu/any-skills/internal/version.Commit={{ .FullCommit }}
-      - -X github.com/szymonrychu/any-skills/internal/version.Date={{ .CommitDate }}
+      - -X github.com/damnedmaker/any-skills/internal/version.Version={{ .Version }}
+      - -X github.com/damnedmaker/any-skills/internal/version.Commit={{ .FullCommit }}
+      - -X github.com/damnedmaker/any-skills/internal/version.Date={{ .CommitDate }}
 
 archives:
   - id: any-skills

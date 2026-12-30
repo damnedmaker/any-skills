@@ -9,9 +9,9 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/store"
-	"github.com/szymonrychu/any-skills/internal/store/storetest"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/store/storetest"
 )
 
 func openSQLite(t *testing.T) *store.Store {

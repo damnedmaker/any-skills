@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/skillmd"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/skillmd"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 const outlineText = "# A\n\nIntro.\n\n## One\n\nBody one.\n\n## Two\n\nBody two.\n\n### Deep\n\nBody deep.\n"

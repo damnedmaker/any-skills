@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/ghskills/ghskillstest"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/ghskills/ghskillstest"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 const (

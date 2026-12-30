@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 // Binary is the content Fill stores: a NUL, high bytes and a CRLF.

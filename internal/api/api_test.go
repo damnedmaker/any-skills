@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/version"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/version"
 )
 
 // fake records its calls and returns err.

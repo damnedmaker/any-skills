@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 const categoryNameHelp = "use lowercase letters, digits and single hyphens, 1 to 64 characters"

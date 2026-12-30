@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Error is a failure with a message fit to show to a person as it is. Kind, when

@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/auth"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/login"
-	"github.com/szymonrychu/any-skills/internal/migrations"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/auth"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/login"
+	"github.com/damnedmaker/any-skills/internal/migrations"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // TestDexLogin signs in through a running Dex (testdata/dex.yaml, started by

@@ -14,14 +14,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/cli"
-	"github.com/szymonrychu/any-skills/internal/client"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/login"
-	"github.com/szymonrychu/any-skills/internal/login/logintest"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/cli"
+	"github.com/damnedmaker/any-skills/internal/client"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/login"
+	"github.com/damnedmaker/any-skills/internal/login/logintest"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // loggedInRemote serves a real engine behind the fake issuer's access tokens

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Version is a published version row; Body is the compiled text after the

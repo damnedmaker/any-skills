@@ -13,14 +13,14 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/ociexport"
+	"github.com/damnedmaker/any-skills/internal/skills"
 	"github.com/google/go-containerregistry/pkg/name"
 	"github.com/google/go-containerregistry/pkg/registry"
 	"github.com/google/go-containerregistry/pkg/v1/mutate"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/ociexport"
-	"github.com/szymonrychu/any-skills/internal/skills"
 )
 
 func newEngine(t *testing.T) *engine.Engine {

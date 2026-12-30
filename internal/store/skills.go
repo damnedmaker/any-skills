@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // SkillSource is where an imported skill came from; Digest is the hash of the

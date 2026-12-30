@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/config"
 )
 
 func errorsIs(err, target error) bool { return errors.Is(err, target) }
