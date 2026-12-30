@@ -1,6 +1,7 @@
 [tools]
 go = "1.27.5"
 goreleaser = "2.20.7"
+cosign = "3.1.7"
 helm = "3.22.2"
 "aqua:anchore/syft" = "1.58.0"
 golangci-lint = "2.16.0"
@@ -100,7 +101,7 @@ scripts/check-examples.sh "$bin"
 
 [tasks."release:snapshot"]
 description = "Dry-run release: binaries, zips, checksums, SBOMs and images, nothing published (needs Docker for images)"
-run = "goreleaser release --snapshot --clean --skip=publish"
+run = "goreleaser release --snapshot --clean --skip=publish,sign"
 
 [tasks."check:zips"]
 description = "Check the release zips in dist: contents per platform, checksums, linux amd64 binary smoke run"

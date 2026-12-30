@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.19.0 - 2026-12-30
 
+- The image, the Helm chart and `checksums.txt` are signed with cosign (keyless); the README says how to check them. The image has the label `io.modelcontextprotocol.server.name`.
 - ci: checkouts that push nothing no longer keep the repository token on disk.
 - Docs: the README says why to use any-skills rather than a git repository, when git is enough, and what an install needs.
-- Go module path is now `github.com/damnedmaker/any-skills`; `go install` with the new path works from the next release on.
+- Go module path is now `github.com/damnedmaker/any-skills`; `go install` with the new path works from this release on.
 
 ## v0.18.1 - 2026-12-29
 

@@ -42,6 +42,20 @@ sboms:
   - id: archives
     artifacts: archive
 
+# Keyless signing: the certificate names this repository's release.yml at the
+# release tag, so there is no key to keep. checksums.txt lists the zips and their
+# SBOMs, so its signature covers every release file.
+signs:
+  - cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args: ["sign-blob", "--bundle=${signature}", "${artifact}", "--yes"]
+
+# The image index by digest, which includes the SBOM attestations.
+docker_signs:
+  - cmd: cosign
+    args: ["sign", "${artifact}@${digest}", "--yes"]
+
 dockers_v2:
   - id: image
     ids: [any-skills]
@@ -62,6 +76,8 @@ dockers_v2:
       org.opencontainers.image.licenses: Apache-2.0
       org.opencontainers.image.revision: "{{ .FullCommit }}"
       org.opencontainers.image.version: "{{ .Version }}"
+      # The server's name in the MCP registry, which checks this label.
+      io.modelcontextprotocol.server.name: "com.damnedmaker/any-skills"
 
 release:
   github:
