@@ -3,8 +3,8 @@ package engine
 import (
 	"context"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 // Graph implements skills.Service. Without drafts: the skills that have a

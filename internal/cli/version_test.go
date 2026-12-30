@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/cli"
-	"github.com/szymonrychu/any-skills/internal/version"
+	"github.com/damnedmaker/any-skills/internal/cli"
+	"github.com/damnedmaker/any-skills/internal/version"
 )
 
 func TestVersionPrintsBuildInfo(t *testing.T) {

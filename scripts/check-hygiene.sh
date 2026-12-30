@@ -32,7 +32,7 @@ for r in $(scan ':!*.go' ':!go.mod' ':!go.sum'); do
 done
 
 mod=$(go list -m)
-others=$(go list -m all | awk '{print $1}' | grep -E '^github\.com/szymonrychu/' | grep -vx "$mod" || true)
+others=$(go list -m all | awk '{print $1}' | grep -E '^github\.com/(damnedmaker|szymonrychu)/' | grep -vx "$mod" || true)
 [ -z "$others" ] || bad "depends on sibling modules: $others"
 
 for f in LICENSE AGENTS.md MEMORY.md ROADMAP.md CHANGELOG.md mise.toml; do

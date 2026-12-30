@@ -8,10 +8,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/ghskills"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/ghskills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // depsKey carries the root collaborators in the command context.

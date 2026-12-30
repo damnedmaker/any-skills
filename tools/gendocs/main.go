@@ -15,11 +15,11 @@ import (
 	"github.com/invopop/jsonschema"
 	"github.com/spf13/cobra/doc"
 
-	"github.com/szymonrychu/any-skills/internal/cli"
-	"github.com/szymonrychu/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/cli"
+	"github.com/damnedmaker/any-skills/internal/config"
 )
 
-const modulePath = "github.com/szymonrychu/any-skills"
+const modulePath = "github.com/damnedmaker/any-skills"
 
 func main() {
 	if err := generate(".", filepath.Join("docs", "reference")); err != nil {

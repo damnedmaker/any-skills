@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // registerPanel adds the forms of the side panel: settings, delete, and the

@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // CheckBind refuses a listen address reachable beyond the host unless

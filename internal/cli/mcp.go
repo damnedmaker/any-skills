@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-skills/internal/mcpserver"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/mcpserver"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 func newMCPCmd() *cobra.Command {

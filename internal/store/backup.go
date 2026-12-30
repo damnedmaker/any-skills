@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Kind is the portable type of a backed-up column. JSON columns are TEXT in

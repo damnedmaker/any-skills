@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/skills/skillstest"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills/skillstest"
 )
 
 const scanBody = `{"repo":"o/r","version":"v1","folder":"skills"}`

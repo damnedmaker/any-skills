@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 func TestClosureOrdersDependenciesFirst(t *testing.T) {

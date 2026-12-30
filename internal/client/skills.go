@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/wire"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/wire"
 )
 
 // seg escapes one path segment; an empty one is refused, as no route has it.

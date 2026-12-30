@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/damnedmaker/any-skills/internal/skills"
 	"github.com/google/go-containerregistry/pkg/authn"
 	"github.com/google/go-containerregistry/pkg/name"
 	v1 "github.com/google/go-containerregistry/pkg/v1"
@@ -21,7 +22,6 @@ import (
 	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"github.com/google/go-containerregistry/pkg/v1/tarball"
 	"github.com/google/go-containerregistry/pkg/v1/types"
-	"github.com/szymonrychu/any-skills/internal/skills"
 )
 
 const (

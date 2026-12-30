@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/szymonrychu/any-skills/internal/skillmd"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/skillmd"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 const adminOnlyText = "only an admin can bring back a deleted skill"

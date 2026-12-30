@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/auth"
-	"github.com/szymonrychu/any-skills/internal/auth/authtest"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/skills/skillstest"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/auth"
+	"github.com/damnedmaker/any-skills/internal/auth/authtest"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills/skillstest"
 )
 
 func fakeServer(t *testing.T, f *skillstest.Fake) *httptest.Server {

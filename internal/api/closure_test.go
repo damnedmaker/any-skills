@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/skills/skillstest"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills/skillstest"
 )
 
 func TestClosureRoute(t *testing.T) {

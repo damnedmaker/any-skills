@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/szymonrychu/any-skills/internal/config/config",
+  "$id": "https://github.com/damnedmaker/any-skills/internal/config/config",
   "$ref": "#/$defs/Config",
   "$defs": {
     "Access": {

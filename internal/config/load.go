@@ -13,7 +13,7 @@ import (
 	"github.com/knadh/koanf/providers/structs"
 	"github.com/knadh/koanf/v2"
 
-	"github.com/szymonrychu/any-skills/internal/migrations"
+	"github.com/damnedmaker/any-skills/internal/migrations"
 )
 
 const (

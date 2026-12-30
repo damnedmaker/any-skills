@@ -15,8 +15,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-skills/internal/skillmd"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skillmd"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // localError is a failure of the command's own files, shown as it is.

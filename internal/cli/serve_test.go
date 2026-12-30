@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/auth/authtest"
-	"github.com/szymonrychu/any-skills/internal/cli"
+	"github.com/damnedmaker/any-skills/internal/auth/authtest"
+	"github.com/damnedmaker/any-skills/internal/cli"
 )
 
 // startServe runs the real serve command with the extra config yaml and

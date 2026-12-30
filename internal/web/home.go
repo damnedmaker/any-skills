@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // caps is what the caller's roles allow, for the pages and their forms.

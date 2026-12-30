@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/damnedmaker/any-skills/internal/migrations"
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/szymonrychu/any-skills/internal/migrations"
 	_ "modernc.org/sqlite"
 )
 

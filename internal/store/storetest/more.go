@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
 )
 
 func fails(t *testing.T, s *store.Store, what string, want error, fn func(ctx context.Context, tx *store.Tx) error) {

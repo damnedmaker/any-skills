@@ -23,15 +23,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/auth"
-	"github.com/szymonrychu/any-skills/internal/auth/authtest"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/ghskills"
-	"github.com/szymonrychu/any-skills/internal/ghskills/ghskillstest"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/web"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/auth"
+	"github.com/damnedmaker/any-skills/internal/auth/authtest"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/ghskills"
+	"github.com/damnedmaker/any-skills/internal/ghskills/ghskillstest"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/web"
 )
 
 // tb stands in for a test. A failure is logged

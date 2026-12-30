@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 func openStore(t *testing.T, d config.Database) *Store {

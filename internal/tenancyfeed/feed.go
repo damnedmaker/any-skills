@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/config"
 )
 
 const maxBody = 1 << 20

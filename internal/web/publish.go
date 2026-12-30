@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // registerPublish adds the changes page and the publish form. Publishing over

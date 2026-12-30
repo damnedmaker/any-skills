@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/skills"
 	"github.com/google/go-containerregistry/pkg/authn"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/skills"
 )
 
 // Source is what the exporter reads and records through; *engine.Engine is one.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/oidcsession"
+	"github.com/damnedmaker/any-skills/internal/oidcsession"
 )
 
 // startTab begins a login and returns the callback URL the issuer answers with.

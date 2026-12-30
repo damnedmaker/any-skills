@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/login"
+	"github.com/damnedmaker/any-skills/internal/login"
 )
 
 // Clock is a clock that starts at the real time and only moves when advanced.

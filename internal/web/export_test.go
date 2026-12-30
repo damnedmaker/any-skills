@@ -3,7 +3,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // NewWithPostPage is New plus POST /_test/post, a page that exists only to

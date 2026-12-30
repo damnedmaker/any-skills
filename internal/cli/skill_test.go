@@ -13,11 +13,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/szymonrychu/any-skills/internal/cli"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/store"
-	"github.com/szymonrychu/any-skills/internal/store/storetest"
+	"github.com/damnedmaker/any-skills/internal/cli"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/store"
+	"github.com/damnedmaker/any-skills/internal/store/storetest"
 )
 
 const sampleSkill = "---\nname: release\ndescription: Cut a release of the service\n---\n# Release\r\n\nRun the script, then tag.\n\n## Steps\n\n1. Check `scripts/run.sh`.\n"

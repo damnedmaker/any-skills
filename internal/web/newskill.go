@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // registerNewSkill adds the new skill form: the fields, or one markdown file.

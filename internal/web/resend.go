@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // resendField carries, in one sealed value, who and where a form was sent

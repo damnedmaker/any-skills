@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Category is a category row; Skills counts its live skills.

@@ -4,7 +4,7 @@ package skillstest
 import (
 	"context"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // Fake is a skills.Service whose methods call the function field of the same

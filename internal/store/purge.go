@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 // PurgeTenant deletes every row of the tenant from every table of BackupTables,

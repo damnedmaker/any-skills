@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 func (s *site) putFile(who, name, path, content string, exec bool) skills.Draft {

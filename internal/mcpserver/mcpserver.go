@@ -18,9 +18,9 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/szymonrychu/any-skills/internal/catalogue"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/version"
+	"github.com/damnedmaker/any-skills/internal/catalogue"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/version"
 )
 
 // DefaultMaxBody bounds one HTTP request body when Options.MaxBody is zero.

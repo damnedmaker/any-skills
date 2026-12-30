@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills"
 )
 
 const deployText = "# Deploy\n\nIntro.\n\n## Steps\n\nDo [[skill:other]] first.\n\n## Notes\n\nNote text.\n\n### Deep\n\nDeep text.\n"

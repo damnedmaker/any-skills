@@ -1,6 +1,6 @@
 # Install
 
-From source: `go install github.com/szymonrychu/any-skills/cmd/any-skills@latest`.
+From source: `go install github.com/damnedmaker/any-skills/cmd/any-skills@latest`.
 
 Each release also publishes one zip per platform (linux, darwin and windows on amd64 and arm64) and `checksums.txt` (SHA256) on the [releases page](https://github.com/damnedmaker/any-skills/releases). A zip holds the binary (`any-skills`, `any-skills.exe` on Windows), `LICENSE`, `README.md` and `THIRD_PARTY_NOTICES/`. Replace the version and platform:
 

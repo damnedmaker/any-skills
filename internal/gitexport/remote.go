@@ -24,7 +24,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/net/proxy"
 
-	"github.com/szymonrychu/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/config"
 )
 
 // Manifest is the file at the root of the branch that lists the folders the

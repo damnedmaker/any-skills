@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/client"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/skills/skillstest"
-	"github.com/szymonrychu/any-skills/internal/wire"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/client"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/skills/skillstest"
+	"github.com/damnedmaker/any-skills/internal/wire"
 )
 
 var (

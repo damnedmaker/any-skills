@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/szymonrychu/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/config"
 )
 
 // Transport sends the bearer token of Source with every request. On a 401 to

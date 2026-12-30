@@ -8,9 +8,9 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/version"
-	"github.com/szymonrychu/any-skills/internal/wire"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/version"
+	"github.com/damnedmaker/any-skills/internal/wire"
 )
 
 // call runs one service call for the authenticated principal and writes its

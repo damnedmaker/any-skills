@@ -14,17 +14,17 @@ import (
 	"github.com/google/go-containerregistry/pkg/authn"
 	"github.com/spf13/cobra"
 
-	"github.com/szymonrychu/any-skills/internal/api"
-	"github.com/szymonrychu/any-skills/internal/auth"
-	"github.com/szymonrychu/any-skills/internal/config"
-	"github.com/szymonrychu/any-skills/internal/engine"
-	"github.com/szymonrychu/any-skills/internal/ghskills"
-	"github.com/szymonrychu/any-skills/internal/gitexport"
-	"github.com/szymonrychu/any-skills/internal/mcpserver"
-	"github.com/szymonrychu/any-skills/internal/ociexport"
-	"github.com/szymonrychu/any-skills/internal/skills"
-	"github.com/szymonrychu/any-skills/internal/tenancyfeed"
-	"github.com/szymonrychu/any-skills/internal/web"
+	"github.com/damnedmaker/any-skills/internal/api"
+	"github.com/damnedmaker/any-skills/internal/auth"
+	"github.com/damnedmaker/any-skills/internal/config"
+	"github.com/damnedmaker/any-skills/internal/engine"
+	"github.com/damnedmaker/any-skills/internal/ghskills"
+	"github.com/damnedmaker/any-skills/internal/gitexport"
+	"github.com/damnedmaker/any-skills/internal/mcpserver"
+	"github.com/damnedmaker/any-skills/internal/ociexport"
+	"github.com/damnedmaker/any-skills/internal/skills"
+	"github.com/damnedmaker/any-skills/internal/tenancyfeed"
+	"github.com/damnedmaker/any-skills/internal/web"
 )
 
 // WithOnListen registers a callback that serve calls with the bound address
