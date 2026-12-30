@@ -11,7 +11,7 @@ bad() { echo "hygiene: $*" >&2; fail=1; }
 # Hosts in tracked text files. github.com and the registries are limited to the
 # owner paths this project uses; Go module paths in .go, go.mod and go.sum are
 # covered by `go list -m all` below and the licenses job.
-public='www.apache.org|json-schema.org'
+public='www.apache.org|json-schema.org|token.actions.githubusercontent.com' # token.actions: the signing issuer in README
 allowed_paths='github\.com/((damnedmaker|szymonrychu)/any-skills|gitleaks/gitleaks|google/go-licenses|segmentio/asm)|ghcr\.io/damnedmaker/(any-skills|charts)|ghcr\.io/dexidp/dex|docker\.io/example/|gcr\.io/distroless/'
 # Vendored minified assets (htmx), the vendored font licenses and the vendored
 # graph libraries (cytoscape, layout-base, cose-base, cytoscape-fcose, which are

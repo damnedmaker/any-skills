@@ -1,6 +1,6 @@
 name: release
 
-# Tag-driven: pushing vX.Y.Z (or the tag workflow dispatching this one on the tag ref) publishes zips, checksums, SBOMs and the image.
+# Tag-driven: pushing vX.Y.Z (or the tag workflow dispatching this one on the tag ref) publishes zips, checksums, SBOMs, the image and the chart, all signed.
 # The tag commit must be on main; the notes come from CHANGELOG.md "## vX.Y.Z".
 on:
   push:
@@ -23,6 +23,7 @@ jobs:
     permissions:
       contents: write # create the GitHub release
       packages: write # push to ghcr.io
+      id-token: write # keyless signing with cosign
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,13 +68,10 @@ jobs:
           minor=${GITHUB_REF_NAME%.*}
           [ "$(printf '%s\n' "$all" | tail -n 1)" = "$GITHUB_REF_NAME" ] && echo "TAG_LATEST=true" >> "$GITHUB_ENV" || echo "TAG_LATEST=false" >> "$GITHUB_ENV"
           [ "$(printf '%s\n' "$all" | grep -E "^${minor//./\\.}\." | tail -n 1)" = "$GITHUB_REF_NAME" ] && echo "TAG_MINOR=true" >> "$GITHUB_ENV" || echo "TAG_MINOR=false" >> "$GITHUB_ENV"
-      - name: goreleaser
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DOCKERHUB_NAMESPACE: ${{ steps.hub.outputs.enabled == 'true' && secrets.DOCKERHUB_USERNAME || '' }}
-        run: goreleaser release --clean --release-notes "$RUNNER_TEMP/notes.md"
       # Chart version and appVersion equal the release version (Q19). The chart
       # is the one in charts/any-skills; pushing needs only GITHUB_TOKEN.
+      # It runs before goreleaser: a failed chart signature leaves no GitHub release,
+      # so a re-run repeats everything.
       - name: Publish chart to GHCR (OCI)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -82,4 +80,12 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           helm package charts/any-skills --version "$version" --app-version "$version" --destination "$RUNNER_TEMP"
           echo "$GITHUB_TOKEN" | helm registry login ghcr.io --username "$ACTOR" --password-stdin
-          helm push "$RUNNER_TEMP/any-skills-$version.tgz" oci://ghcr.io/damnedmaker/charts
+          set -o pipefail
+          digest=$(helm push "$RUNNER_TEMP/any-skills-$version.tgz" oci://ghcr.io/damnedmaker/charts 2>&1 \
+            | tee /dev/stderr | sed -n 's/^Digest: //p')
+          cosign sign --yes "ghcr.io/damnedmaker/charts/any-skills@$digest"
+      - name: goreleaser
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKERHUB_NAMESPACE: ${{ steps.hub.outputs.enabled == 'true' && secrets.DOCKERHUB_USERNAME || '' }}
+        run: goreleaser release --clean --release-notes "$RUNNER_TEMP/notes.md"

@@ -29,6 +29,25 @@ For a shared server:
 
 `go install github.com/damnedmaker/any-skills/cmd/any-skills@latest`, a release zip, or the container image `ghcr.io/damnedmaker/any-skills`. See [install](docs/running/install.md).
 
+### Check a release
+
+From v0.19.0 the image, the Helm chart and the release files are signed by this repository's release workflow. With cosign 3, set the version you use; each command fails unless the signature matches:
+
+```sh
+version=0.19.0
+signer="--certificate-identity=https://github.com/damnedmaker/any-skills/.github/workflows/release.yml@refs/tags/v$version"
+issuer="--certificate-oidc-issuer=https://token.actions.githubusercontent.com"
+
+cosign verify "$signer" "$issuer" "ghcr.io/damnedmaker/any-skills:$version"
+cosign verify "$signer" "$issuer" "ghcr.io/damnedmaker/charts/any-skills:$version"
+
+base="https://github.com/damnedmaker/any-skills/releases/download/v$version"
+curl -fsSLO "$base/checksums.txt" -O "$base/checksums.txt.sigstore.json"
+cosign verify-blob "$signer" "$issuer" --bundle checksums.txt.sigstore.json checksums.txt
+```
+
+Then `sha256sum --check --ignore-missing checksums.txt` checks the zips and software lists (`*.sbom.json`) you downloaded. The image carries its software list as a BuildKit SBOM attestation.
+
 ## Try it
 
 ```sh
