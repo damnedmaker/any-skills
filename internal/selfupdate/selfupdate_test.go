@@ -76,7 +76,11 @@ func newUpdater(t *testing.T) (*Updater, *fakeReleases, string) {
 	if err := os.WriteFile(path, []byte(oldProgram), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	u := New(Tool{Name: "demo", Repo: "example/demo"})
+	u := New(Tool{
+		Name: "demo", Repo: "example/demo", Package: "example.com/demo/cmd/demo",
+		Version: "1.0.0", Commit: "0123abc", FirstSigned: "0.9.0", DowngradeHint: "Migrate down first",
+	})
+	u.inContainer = func() bool { return false }
 	u.baseURL = srv.URL
 	u.target = func() (string, error) { return path, nil }
 	u.trustedRoot = func(context.Context) (root.TrustedMaterial, error) { return virtual, nil }

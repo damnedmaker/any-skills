@@ -8,7 +8,7 @@ Read `MEMORY.md` (decisions, with dates and reasons) before working. `ROADMAP.md
 All packages are under `internal/` except `cmd/` and `tools/`.
 
 - `cmd/any-skills`: main; maps errors to exit codes (78 config, 1 runtime, 2 usage)
-- `internal/cli`: cobra commands (serve, mcp, login, logout, whoami, migrate, config, admin incl. tenant-purge, skill, category, version); data commands call `skills.Service`
+- `internal/cli`: cobra commands (serve, mcp, login, logout, whoami, migrate, self-update, config, admin incl. tenant-purge, skill, category, version); data commands call `skills.Service`
 - `internal/config`: typed config, loaders, validation
 - `internal/skills`: the `Service` interface (the one seam every frontend uses), `Principal`, roles and the error sentinels
 - `internal/engine`: local `Service` implementation (access, tenants, admin backup)
@@ -26,7 +26,7 @@ All packages are under `internal/` except `cmd/` and `tools/`.
 - `internal/version`: build info injected via ldflags
 - `tools/gendocs`: generates `docs/reference`
 
-Dependency direction: `cli`, `api`, `mcpserver` and `web` depend on `skills` (plus `config` and `auth`); `engine` and `client` implement `skills.Service`. Nothing outside `engine` imports `store`, except the `migrate` CLI command, which imports it only to open and migrate. The one other exception is `cli`, which imports `engine` only in data.go's `openService` (local mode), serve.go and admin.go (the admin backup commands, local only).
+Dependency direction: `cli`, `api`, `mcpserver` and `web` depend on `skills` (plus `config` and `auth`); `engine` and `client` implement `skills.Service`. Nothing outside `engine` imports `store`, except the `migrate` and `self-update` CLI commands, which import it only to open and migrate, and to see whether there is a database. The one other exception is `cli`, which imports `engine` only in data.go's `openService` (local mode), serve.go and admin.go (the admin backup commands, local only).
 
 ## Commands
 
@@ -54,5 +54,7 @@ Build with `CGO_ENABLED=0`. No Docker daemon is assumed locally: container-backe
 - GitHub Actions are pinned by full commit SHA with a version comment.
 
 ## Releasing
+
+Every release of this CLI has `self-update`, and the binaries out there depend on it: keep the zip names, `checksums.txt`, `checksums.txt.sigstore.json`, the workflow name `release.yml` and the tags `vX.Y.Z` as they are, or older binaries cannot update.
 
 No manual step. In a PR, add `## vX.Y.Z - date` as the newest CHANGELOG section (move the Unreleased notes into it) and merge. When ci passes on main, `.github/workflows/tag.yml` creates the annotated tag vX.Y.Z on that commit (nothing happens if the tag exists) and dispatches `release.yml`, which publishes. If the tag exists but has no GitHub release, the next tag.yml run dispatches release; a failed release is re-run with `gh workflow run release.yml --ref vX.Y.Z`.

@@ -10,9 +10,15 @@ rm -rf "$out"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
+# License files go-licenses does not detect (see the licenses task in mise.toml); copied below.
+undetected=(github.com/segmentio/asm github.com/cyberphone/json-canonicalization github.com/in-toto/attestation github.com/in-toto/in-toto-golang)
 for goos in linux darwin windows; do
-  GOOS=$goos go-licenses save ./cmd/... --ignore github.com/segmentio/asm --save_path="$tmp/$goos"
+  GOOS=$goos go-licenses save ./cmd/... "${undetected[@]/#/--ignore=}" --save_path="$tmp/$goos"
   (cd "$tmp/$goos" && find . -type f) | while read -r f; do [ -e "$out/$f" ] || { mkdir -p "$out/$(dirname "$f")" && cp "$tmp/$goos/$f" "$out/$f"; }; done
+done
+for m in "${undetected[@]}"; do
+  mkdir -p "$out/$m"
+  cp "$(go list -m -f '{{.Dir}}' "$m")/LICENSE" "$out/$m/LICENSE"
 done
 test -n "$(find "$out" -type f -name 'LICENSE*' | head -n 1)" || { echo "no Go module licenses generated" >&2; exit 1; }
 mkdir -p "$out/fonts"

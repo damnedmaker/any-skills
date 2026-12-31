@@ -68,18 +68,27 @@ func Open(ctx context.Context, d config.Database) (*Store, error) {
 	return migrate(ctx, s, driver, d.UnsafeAllowNewerSchema)
 }
 
+// Exists is nil when there is a database to open: always with Postgres, else when
+// the SQLite file is there (fs.ErrNotExist when it is not).
+func Exists(d config.Database) error {
+	if d.Driver == string(migrations.Postgres) {
+		return nil
+	}
+	path, _, err := sqliteURL(d.URL)
+	if err != nil {
+		return fmt.Errorf("open sqlite: %w", err)
+	}
+	if _, err := os.Stat(path); err != nil {
+		return fmt.Errorf("open sqlite: %w", err)
+	}
+	return nil
+}
+
 // Down reverts the migrations after version without applying pending ones first
 // and returns the schema version now in effect.
 func Down(ctx context.Context, d config.Database, version int64) (int64, error) {
-	if d.Driver != string(migrations.Postgres) {
-		// open would create a missing database.
-		path, _, err := sqliteURL(d.URL)
-		if err != nil {
-			return 0, fmt.Errorf("open sqlite %q: %w", d.URL, err)
-		}
-		if _, err := os.Stat(path); err != nil {
-			return 0, fmt.Errorf("open sqlite: %w", err)
-		}
+	if err := Exists(d); err != nil { // open would create a missing database
+		return 0, err
 	}
 	s, driver, err := open(d)
 	if err != nil {
@@ -100,7 +109,7 @@ func open(d config.Database) (*Store, migrations.Driver, error) {
 	}
 	path, params, err := sqliteURL(d.URL)
 	if err != nil {
-		return nil, "", fmt.Errorf("open sqlite %q: %w", d.URL, err)
+		return nil, "", fmt.Errorf("open sqlite: %w", err)
 	}
 	if path == "" || strings.Contains(path, ":memory:") || params.Get("mode") == "memory" {
 		return nil, "", fmt.Errorf("open sqlite %q: in-memory databases are not supported (the read and write pools would differ)", d.URL)
@@ -126,13 +135,18 @@ func open(d config.Database) (*Store, migrations.Driver, error) {
 // sqliteURL splits a SQLite database URL (file:path?params, file: optional)
 // into its OS path, percent-decoded once, and its query parameters.
 func sqliteURL(raw string) (string, url.Values, error) {
+	// Fixed text: the URL, and the errors of net/url, may show a password.
+	errURL := errors.New("database.url has an invalid % escape or query")
 	escaped, query, _ := strings.Cut(strings.TrimPrefix(raw, "file:"), "?")
 	path, err := url.PathUnescape(escaped)
 	if err != nil {
-		return "", nil, err
+		return "", nil, errURL
 	}
 	params, err := url.ParseQuery(query)
-	return migrations.FilePath(path), params, err
+	if err != nil {
+		return "", nil, errURL
+	}
+	return migrations.FilePath(path), params, nil
 }
 
 // withParams is the encoded query of the user's params with the store's
