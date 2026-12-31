@@ -23,7 +23,7 @@ any-skills skill put <name> <SKILL.md | folder | -> [flags]
       --category string      category (required for a new skill)
       --description string   description (default: the one in the file's header)
       --draft-rev int        revision of the existing draft to replace
-  -h, --help                 help for put
+  -h, --help[=true|false]    help for put
       --note string          note of the new version
       --trigger string       trigger line
 ```

@@ -17,8 +17,8 @@ any-skills admin import <backup.tar.gz> [--replace] [flags]
 ### Options
 
 ```
-  -h, --help      help for import
-      --replace   wipe the database (every tenant) before restoring
+  -h, --help[=true|false]      help for import
+      --replace[=true|false]   wipe the database (every tenant) before restoring
 ```
 
 ### Options inherited from parent commands

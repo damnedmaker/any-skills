@@ -9,8 +9,8 @@ any-skills category rename <name> <new-name> [flags]
 ### Options
 
 ```
-  -h, --help      help for rename
-      --rev int   revision of the category (default: the current one)
+  -h, --help[=true|false]   help for rename
+      --rev int             revision of the category (default: the current one)
 ```
 
 ### Options inherited from parent commands

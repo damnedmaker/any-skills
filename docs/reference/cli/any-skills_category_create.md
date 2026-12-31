@@ -9,7 +9,7 @@ any-skills category create <name> [flags]
 ### Options
 
 ```
-  -h, --help   help for create
+  -h, --help[=true|false]   help for create
 ```
 
 ### Options inherited from parent commands

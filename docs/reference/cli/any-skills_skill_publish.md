@@ -15,10 +15,10 @@ any-skills skill publish <name> [flags]
 ### Options
 
 ```
-      --draft-rev int   revision of the draft to publish (default: the current one)
-  -h, --help            help for publish
-      --note string     note of the new version
-      --override        publish over a failed publish check (admin only)
+      --draft-rev int           revision of the draft to publish (default: the current one)
+  -h, --help[=true|false]       help for publish
+      --note string             note of the new version
+      --override[=true|false]   publish over a failed publish check (admin only)
 ```
 
 ### Options inherited from parent commands

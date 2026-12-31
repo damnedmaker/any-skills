@@ -9,9 +9,9 @@ any-skills skill restore <name> --version N [flags]
 ### Options
 
 ```
-      --draft-rev int   revision of the draft (default: the current one)
-  -h, --help            help for restore
-      --version int     the version to load (required)
+      --draft-rev int       revision of the draft (default: the current one)
+  -h, --help[=true|false]   help for restore
+      --version int         the version to load (required)
 ```
 
 ### Options inherited from parent commands

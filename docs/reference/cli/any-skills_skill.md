@@ -5,7 +5,7 @@ List, read, write, publish, export, delete and import skills
 ### Options
 
 ```
-  -h, --help   help for skill
+  -h, --help[=true|false]   help for skill
 ```
 
 ### Options inherited from parent commands

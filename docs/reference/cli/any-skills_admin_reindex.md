@@ -15,7 +15,7 @@ any-skills admin reindex [flags]
 ### Options
 
 ```
-  -h, --help   help for reindex
+  -h, --help[=true|false]   help for reindex
 ```
 
 ### Options inherited from parent commands

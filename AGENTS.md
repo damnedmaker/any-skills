@@ -22,6 +22,7 @@ All packages are under `internal/` except `cmd/` and `tools/`.
 - `internal/mcpserver`: MCP server over skills.Service
 - `internal/web`: web UI (login, tenant switch, layout, home)
 - `internal/gitexport`: one-way copy of the published skills to a git branch over SSH
+- `internal/selfupdate`: finds, verifies (Sigstore) and installs a release; nothing of any-skills in it, the other any-* tools carry a copy
 - `internal/version`: build info injected via ldflags
 - `tools/gendocs`: generates `docs/reference`
 

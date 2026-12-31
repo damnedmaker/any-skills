@@ -10,7 +10,7 @@ never a remote, and need a local principal with the admin role in every tenant.
 ### Options
 
 ```
-  -h, --help   help for admin
+  -h, --help[=true|false]   help for admin
 ```
 
 ### Options inherited from parent commands

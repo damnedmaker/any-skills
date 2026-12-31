@@ -19,8 +19,8 @@ any-skills admin tenant-purge <name> [--yes] [flags]
 ### Options
 
 ```
-  -h, --help   help for tenant-purge
-      --yes    delete the rows
+  -h, --help[=true|false]   help for tenant-purge
+      --yes[=true|false]    delete the rows
 ```
 
 ### Options inherited from parent commands

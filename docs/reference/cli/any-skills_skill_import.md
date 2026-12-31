@@ -17,12 +17,12 @@ any-skills skill import <repo> [flags]
 ### Options
 
 ```
-      --category string    category for new skills that have none of their own
-  -h, --help               help for import
-      --path stringArray   path of a skill in the repository; repeat for several
-      --publish            publish the imported skills
-      --sha string         commit sha from 'skill scan' (required)
-      --version string     tag, branch or commit that was scanned (required)
+      --category string        category for new skills that have none of their own
+  -h, --help[=true|false]      help for import
+      --path stringArray       path of a skill in the repository; repeat for several
+      --publish[=true|false]   publish the imported skills
+      --sha string             commit sha from 'skill scan' (required)
+      --version string         tag, branch or commit that was scanned (required)
 ```
 
 ### Options inherited from parent commands

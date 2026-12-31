@@ -17,9 +17,9 @@ any-skills skill export <name> <folder> [flags]
 ### Options
 
 ```
-  -h, --help          help for export
-      --overwrite     write into an existing folder and replace files of the same name
-      --version int   a published version (default: the current one)
+  -h, --help[=true|false]        help for export
+      --overwrite[=true|false]   write into an existing folder and replace files of the same name
+      --version int              a published version (default: the current one)
 ```
 
 ### Options inherited from parent commands

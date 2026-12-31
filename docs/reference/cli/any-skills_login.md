@@ -13,8 +13,8 @@ any-skills login [flags]
 ### Options
 
 ```
-      --device   sign in with the device authorization grant instead of the browser
-  -h, --help     help for login
+      --device[=true|false]   sign in with the device authorization grant instead of the browser
+  -h, --help[=true|false]     help for login
 ```
 
 ### Options inherited from parent commands

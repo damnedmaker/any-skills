@@ -9,11 +9,11 @@ any-skills skill list [flags]
 ### Options
 
 ```
-      --category string   only skills of this category
-      --drafts            list drafts too, with unpublished changes marked * (needs the writer role)
-  -h, --help              help for list
-      --limit int         most results of a search (default 20)
-      --search string     search names, descriptions and texts instead of listing
+      --category string       only skills of this category
+      --drafts[=true|false]   list drafts too, with unpublished changes marked * (needs the writer role)
+  -h, --help[=true|false]     help for list
+      --limit int             most results of a search (default 20)
+      --search string         search names, descriptions and texts instead of listing
 ```
 
 ### Options inherited from parent commands

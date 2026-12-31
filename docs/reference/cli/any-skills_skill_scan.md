@@ -17,9 +17,9 @@ any-skills skill scan <repo> [flags]
 ### Options
 
 ```
-      --folder string    only skills below this folder of the repository
-  -h, --help             help for scan
-      --version string   tag, branch or commit (required)
+      --folder string       only skills below this folder of the repository
+  -h, --help[=true|false]   help for scan
+      --version string      tag, branch or commit (required)
 ```
 
 ### Options inherited from parent commands
