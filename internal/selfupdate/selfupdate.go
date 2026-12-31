@@ -24,8 +24,13 @@ import (
 
 // Tool is what differs between the programs that carry this package.
 type Tool struct {
-	Name string // Name of the binary and first part of the zip names.
-	Repo string // GitHub repository, owner/name.
+	Name          string // Name of the binary and first part of the zip names.
+	Repo          string // GitHub repository, owner/name.
+	Package       string // What go install builds it from.
+	Version       string // Version of the running program.
+	Commit        string // Commit of the running program, "unknown" for a go install build.
+	FirstSigned   string // First release with a signature, X.Y.Z.
+	DowngradeHint string // What to do before going back to an older release.
 }
 
 // Updater finds, checks and installs releases of one tool.
@@ -33,6 +38,7 @@ type Updater struct {
 	tool        Tool
 	baseURL     string
 	target      func() (string, error)
+	inContainer func() bool
 	trustedRoot func(context.Context) (root.TrustedMaterial, error)
 	checks      []verify.VerifierOption
 }
@@ -43,6 +49,7 @@ func New(tool Tool) *Updater {
 		tool:        tool,
 		baseURL:     "https://github.com",
 		target:      runningProgram,
+		inContainer: inContainer,
 		trustedRoot: fetchTrustedRoot,
 		checks:      signatureChecks,
 	}

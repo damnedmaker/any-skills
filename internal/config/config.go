@@ -24,6 +24,7 @@ type Config struct {
 	Views    Views    `koanf:"views" yaml:"views"`       // Views listener.
 	Import   Import   `koanf:"import" yaml:"import"`     // Import from GitHub.
 	Export   Export   `koanf:"export" yaml:"export"`     // Export of published versions.
+	Update   Update   `koanf:"update" yaml:"update"`     // Updates of the program.
 }
 
 // DefaultInstructionsLimit is server.instructions_limit when unset, and MinInstructionsLimit its floor.
@@ -176,6 +177,11 @@ type Import struct {
 	AgentRepos []string `koanf:"agent_repos" yaml:"agent_repos"` // Repositories an agent client may scan and import, lower case: owner/name, owner/* (every repository of that owner) or * (any public repository). Empty means agents import from none; people and the owner's own login are not limited.
 }
 
+// Update configures how the program tells about its own releases.
+type Update struct {
+	Notice bool `koanf:"notice" yaml:"notice"` // Look for a newer release on GitHub at most once a day and tell about it on stderr. Only release and go install builds look; nothing is sent but the request for the release page.
+}
+
 // Has reports whether the server runs role r.
 func (s Server) Has(r Role) bool { return slices.Contains(s.Roles, string(r)) }
 
@@ -196,6 +202,7 @@ func Default() Config {
 		Server:   Server{Listen: "127.0.0.1:8080", Roles: []string{string(RoleAPI), string(RoleMCP), string(RoleUI)}, InstructionsLimit: DefaultInstructionsLimit},
 		Views:    Views{Listen: "127.0.0.1:8081"},
 		Export:   Export{OCI: ExportOCI{Interval: 30 * time.Second}, Git: ExportGit{Branch: "main", Interval: 30 * time.Second}},
+		Update:   Update{Notice: true},
 		UI:       UI{SessionKey: varOpen + envSessionKey + "}"},
 	}
 }

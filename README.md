@@ -29,6 +29,8 @@ For a shared server:
 
 `go install github.com/damnedmaker/any-skills/cmd/any-skills@latest`, a release zip, or the container image `ghcr.io/damnedmaker/any-skills`. See [install](docs/running/install.md).
 
+`any-skills self-update` replaces a release binary with the newest one, after checking its signature. Once a day the program looks for a newer release and says so on stderr; `update.notice: false` turns that off. [Update](docs/running/install.md#update)
+
 ### Check a release
 
 From v0.19.0 the image, the Helm chart and the release files are signed by this repository's release workflow. With cosign 3, set the version you use; each command fails unless the signature matches:

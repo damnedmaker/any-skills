@@ -45,9 +45,8 @@ func loadConfig(cmd *cobra.Command) (*config.Config, error) {
 	return cfg, err
 }
 
-// loadConfigFiles is loadConfig that also returns the merged config files, lowest precedence first.
-func loadConfigFiles(cmd *cobra.Command) (*config.Config, []string, error) {
-	var files []string
+// configOptions are the config file and overrides given as flags.
+func configOptions(cmd *cobra.Command) config.Options {
 	flags := map[string]string{}
 	path, _ := cmd.Flags().GetString("config")
 	for name := range config.FlagKeys {
@@ -55,11 +54,16 @@ func loadConfigFiles(cmd *cobra.Command) (*config.Config, []string, error) {
 			flags[name] = f.Value.String()
 		}
 	}
-	cfg, ignored, err := config.Load(config.Options{
-		Path: path, Flags: flags,
-		OnFile: func(p string) { files = append(files, p) },
-		Warn:   func(m string) { _, _ = fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+m) },
-	})
+	return config.Options{Path: path, Flags: flags}
+}
+
+// loadConfigFiles is loadConfig that also returns the merged config files, lowest precedence first.
+func loadConfigFiles(cmd *cobra.Command) (*config.Config, []string, error) {
+	var files []string
+	opts := configOptions(cmd)
+	opts.OnFile = func(p string) { files = append(files, p) }
+	opts.Warn = func(m string) { _, _ = fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+m) }
+	cfg, ignored, err := config.Load(opts)
 	if err != nil {
 		return nil, nil, &ConfigError{Err: err}
 	}

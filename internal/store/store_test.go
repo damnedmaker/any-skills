@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/damnedmaker/any-skills/internal/config"
@@ -24,6 +25,16 @@ func open(t *testing.T, d config.Database) *store.Store {
 func TestOpenRefusesInMemory(t *testing.T) {
 	if _, err := store.Open(t.Context(), config.Database{Driver: "sqlite", URL: "file::memory:"}); err == nil {
 		t.Fatal("in-memory sqlite opened")
+	}
+}
+
+func TestUnparsableURLIsNotPrinted(t *testing.T) {
+	d := config.Database{Driver: "sqlite", URL: "postgres://user:placeholder%zz@db.example.com/x"}
+	_, openErr := store.Open(t.Context(), d)
+	for _, err := range []error{openErr, store.Exists(d)} {
+		if err == nil || strings.Contains(err.Error(), "placeholder") || strings.Contains(err.Error(), "%zz") {
+			t.Errorf("error %v", err)
+		}
 	}
 }
 

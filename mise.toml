@@ -79,8 +79,9 @@ run = "go run ./tools/gendocs"
 
 [tasks.licenses]
 description = "Fail when a dependency has a license outside the allowlist"
-# segmentio/asm is MIT-0 (license file not detected by go-licenses).
-run = "go-licenses check ./cmd/... --ignore github.com/segmentio/asm --allowed_licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,MIT,ISC,MPL-2.0"
+# go-licenses does not detect the license files of the ignored modules: segmentio/asm is MIT-0,
+# the others carry the short Apache-2.0 notice. scripts/gen-notices.sh copies them by name.
+run = "go-licenses check ./cmd/... --ignore github.com/segmentio/asm --ignore github.com/cyberphone/json-canonicalization --ignore github.com/in-toto/attestation --ignore github.com/in-toto/in-toto-golang --allowed_licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,MIT,ISC,MPL-2.0"
 
 [tasks."docs:quickstart"]
 description = "Run the sh ci blocks of the quickstarts and run pages against a freshly built binary, and check relative links"

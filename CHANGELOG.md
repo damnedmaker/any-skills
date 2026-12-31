@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.20.0 - 2026-12-31
+
+### Added
+
+- `any-skills self-update` replaces the binary with the newest release, or the one of `--version`, after checking the Sigstore signature and the checksum; `--check` only prints the versions. After an update it migrates the local database if there is one. It refuses in a container, and for `go install` and development builds. [Update](docs/running/install.md#update)
+- Release and `go install` binaries look for a newer release on GitHub at most once a day and print one line on stderr. `update.notice: false` (env `ANY_SKILLS_UPDATE__NOTICE`) turns it off.
+
 ## v0.19.0 - 2026-12-30
 
 - The image, the Helm chart and `checksums.txt` are signed with cosign (keyless); the README says how to check them. The image has the label `io.modelcontextprotocol.server.name`.

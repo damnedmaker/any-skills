@@ -59,3 +59,4 @@ Load order: defaults, merged YAML layers, ENV, flags. ENV names are `ANY_SKILLS_
 | `export.git.key_file` | `ANY_SKILLS_EXPORT__GIT__KEY_FILE` | string |  | File holding the private SSH key, without a passphrase, that may write to the repository; required with url and read at each push. |
 | `export.git.host_key` | `ANY_SKILLS_EXPORT__GIT__HOST_KEY` | string |  | Public host key of the git server, for example ssh-ed25519 AAAA...; required with url, a server with another key is refused. |
 | `export.git.interval` | `ANY_SKILLS_EXPORT__GIT__INTERVAL` | duration | `30s` | How often the published skills are compared with what was pushed last, at least 1s. |
+| `update.notice` | `ANY_SKILLS_UPDATE__NOTICE` | bool | `true` | Look for a newer release on GitHub at most once a day and tell about it on stderr. Only release and go install builds look; nothing is sent but the request for the release page. |
