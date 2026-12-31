@@ -9,9 +9,9 @@ any-skills skill get <name> [flags]
 ### Options
 
 ```
-      --file string   print this supporting file instead of SKILL.md
-  -h, --help          help for get
-      --version int   a published version (default: the current one)
+      --file string         print this supporting file instead of SKILL.md
+  -h, --help[=true|false]   help for get
+      --version int         a published version (default: the current one)
 ```
 
 ### Options inherited from parent commands

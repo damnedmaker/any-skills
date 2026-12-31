@@ -9,8 +9,8 @@ any-skills category delete <name> [flags]
 ### Options
 
 ```
-  -h, --help      help for delete
-      --rev int   revision of the category (default: the current one)
+  -h, --help[=true|false]   help for delete
+      --rev int             revision of the category (default: the current one)
 ```
 
 ### Options inherited from parent commands

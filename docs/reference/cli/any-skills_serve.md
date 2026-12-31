@@ -17,9 +17,9 @@ any-skills serve [flags]
 ### Options
 
 ```
-  -h, --help            help for serve
-      --insecure        allow a non-loopback listen address without authentication
-      --listen string   listen address (overrides server.listen)
+  -h, --help[=true|false]       help for serve
+      --insecure[=true|false]   allow a non-loopback listen address without authentication
+      --listen string           listen address (overrides server.listen)
 ```
 
 ### Options inherited from parent commands

@@ -16,8 +16,8 @@ allowed_paths='github\.com/((damnedmaker|szymonrychu)/any-skills|gitleaks/gitlea
 # Vendored minified assets (htmx), the vendored font licenses and the vendored
 # graph libraries (cytoscape, layout-base, cose-base, cytoscape-fcose, which are
 # not all minified) embed third-party URLs we do not control; the licenses job
-# covers them.
-scan() { git ls-files -z -- . ':!*_test.go' ':!internal/web/static/*.min.js' ':!internal/web/static/cytoscape-fcose.js' ':!internal/web/static/cose-base.js' ':!internal/web/static/layout-base.js' ':!tools/editor/package-lock.json' ':!internal/web/static/fonts/*' "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }
+# covers them. The selfupdate test data is a real signature with its trust root.
+scan() { git ls-files -z -- . ':!*_test.go' ':!internal/web/static/*.min.js' ':!internal/web/static/cytoscape-fcose.js' ':!internal/web/static/cose-base.js' ':!internal/web/static/layout-base.js' ':!tools/editor/package-lock.json' ':!internal/web/static/fonts/*' ':!internal/selfupdate/testdata/*' "$@" | xargs -0 grep -IhoE "$pat" | sort -u; }
 host_of() { sed -E 's#^https?://##; s#[/?\#].*##; s#.*@##; s#[^A-Za-z0-9.-].*##'; }
 pat='https?://[^][[:space:]"'"'"'<>()`]+'
 for h in $(scan | host_of | sort -u); do

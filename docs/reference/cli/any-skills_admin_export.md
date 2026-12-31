@@ -16,8 +16,8 @@ any-skills admin export --out <backup.tar.gz> [flags]
 ### Options
 
 ```
-  -h, --help         help for export
-      --out string   archive file to write (required)
+  -h, --help[=true|false]   help for export
+      --out string          archive file to write (required)
 ```
 
 ### Options inherited from parent commands

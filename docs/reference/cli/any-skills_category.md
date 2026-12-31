@@ -5,7 +5,7 @@ List, create, rename and delete categories
 ### Options
 
 ```
-  -h, --help   help for category
+  -h, --help[=true|false]   help for category
 ```
 
 ### Options inherited from parent commands
