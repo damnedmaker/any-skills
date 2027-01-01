@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -218,4 +219,35 @@ func TestHandlerAnswersStatelessJSON(t *testing.T) {
 	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "application/json") || !strings.Contains(string(b), `"probe"`) {
 		t.Errorf("= %d %s %s", resp.StatusCode, resp.Header.Get("Content-Type"), b)
 	}
+}
+
+// What a request leaves behind, the process never gets back.
+func TestRequestsLeaveNothingInMemory(t *testing.T) {
+	h := Handler(writerSvc(), Fixed(skills.Principal{}), quiet, Options{})
+	list := func(n int) {
+		for range n {
+			req := httptest.NewRequest("POST", "/", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Accept", "application/json, text/event-stream")
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"skill_search"`) {
+				t.Fatalf("= %d %s", rec.Code, rec.Body)
+			}
+		}
+	}
+	heap := func() int64 {
+		runtime.GC()
+		runtime.GC()
+		var m runtime.MemStats
+		runtime.ReadMemStats(&m)
+		return int64(m.HeapAlloc)
+	}
+	list(10)
+	before := heap()
+	list(100)
+	if grown := heap() - before; grown > 10<<20 {
+		t.Errorf("100 requests kept %d bytes", grown)
+	}
+	runtime.KeepAlive(h)
 }

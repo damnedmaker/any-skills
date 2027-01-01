@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.20.1 - 2027-01-01
+
+### Fixed
+
+- Memory grew with every MCP request until the process was killed.
+
 ## v0.20.0 - 2026-12-31
 
 ### Added

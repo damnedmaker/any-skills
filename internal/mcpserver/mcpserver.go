@@ -185,12 +185,6 @@ type logged interface{ logSkill() string }
 // log line and turns an error into a tool error whose text is fixed unless the
 // error is one of the typed errors written for the caller.
 func add[In, Out any](s *mcp.Server, t tools, tool *mcp.Tool, f func(context.Context, skills.Principal, In) (Out, error)) {
-	if tool.InputSchema == nil {
-		tool.InputSchema = schemaFor[In]()
-	}
-	if tool.OutputSchema == nil && reflect.TypeFor[Out]() != reflect.TypeFor[any]() {
-		tool.OutputSchema = schemaFor[Out]()
-	}
 	mcp.AddTool(s, tool, func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, Out, error) {
 		var out Out
 		p, err := t.principal(ctx)
