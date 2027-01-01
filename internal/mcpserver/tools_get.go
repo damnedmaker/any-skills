@@ -24,6 +24,12 @@ const (
 	maxHistoryLimit     = 500
 )
 
+// Package values: the SDK's cache is keyed by schema pointer and never evicts.
+var (
+	skillSearchSchema = withMaximum(schemaFor[skillSearchIn](), maxSearchLimit)
+	historySchema     = withMaximum(schemaFor[historyIn](), maxHistoryLimit)
+)
+
 type (
 	none struct{}
 
@@ -211,7 +217,7 @@ func registerGet(s *mcp.Server, t tools) {
 		return skillsOf(v), err
 	})
 	search := ro("skill_search", "Search the published skills by words in their name, description or text.")
-	search.InputSchema = withMaximum(schemaFor[skillSearchIn](), maxSearchLimit)
+	search.InputSchema = skillSearchSchema
 	add(s, t, search,
 		func(ctx context.Context, p skills.Principal, in skillSearchIn) (skillListOut, error) {
 			limit := in.Limit
@@ -281,7 +287,7 @@ func registerGet(s *mcp.Server, t tools) {
 			return toolListOut{list}, err
 		})
 	hist := ro("history", "Recent events of the skills, newest first: who did what and when. Pass before (the oldest seq you have) to page back; with after the order is oldest first, to poll forward without gaps.")
-	hist.InputSchema = withMaximum(schemaFor[historyIn](), maxHistoryLimit)
+	hist.InputSchema = historySchema
 	add(s, t, hist,
 		func(ctx context.Context, p skills.Principal, in historyIn) (historyOut, error) {
 			limit := in.Limit
